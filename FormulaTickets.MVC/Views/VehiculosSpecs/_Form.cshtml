@@ -1,0 +1,28 @@
+﻿@model VehiculoSpecs
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+<div class="row">
+    <div class="col-md-5 mb-3">
+        @Html.LabelFor(m => m.marca, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.marca, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.marca)
+    </div>
+    <div class="col-md-5 mb-3">
+        @Html.LabelFor(m => m.modelo, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.modelo, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.modelo)
+    </div>
+    <div class="col-md-2 mb-3">
+        @Html.LabelFor(m => m.anio, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.anio, new { @class = "form-control", type = "number" })
+        @Html.ValidationMessageFor(m => m.anio)
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">@Html.LabelFor(m => m.viscosidad_aceite_requerida, new { @class = "form-label" })@Html.TextBoxFor(m => m.viscosidad_aceite_requerida, new { @class = "form-control", placeholder = "5W-30" })</div>
+    <div class="col-md-4 mb-3">@Html.LabelFor(m => m.tipo_filtro_requerido, new { @class = "form-label" })@Html.TextBoxFor(m => m.tipo_filtro_requerido, new { @class = "form-control" })</div>
+    <div class="col-md-4 mb-3">@Html.LabelFor(m => m.medida_llanta_requerida, new { @class = "form-label" })@Html.TextBoxFor(m => m.medida_llanta_requerida, new { @class = "form-control", placeholder = "205/55R16" })</div>
+    <div class="col-md-4 mb-3">@Html.LabelFor(m => m.medida_aro_requerida, new { @class = "form-label" })@Html.TextBoxFor(m => m.medida_aro_requerida, new { @class = "form-control" })</div>
+    <div class="col-md-4 mb-3">@Html.LabelFor(m => m.modelo_caliper_requerido, new { @class = "form-label" })@Html.TextBoxFor(m => m.modelo_caliper_requerido, new { @class = "form-control" })</div>
+    <div class="col-md-4 mb-3">@Html.LabelFor(m => m.modelo_pastilla_requerido, new { @class = "form-label" })@Html.TextBoxFor(m => m.modelo_pastilla_requerido, new { @class = "form-control" })</div>
+</div>
+<div class="form-text mb-3">Estos valores se comparan con la "especificación técnica" del inventario para sugerir repuestos compatibles.</div>

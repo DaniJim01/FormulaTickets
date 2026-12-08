@@ -1,0 +1,40 @@
+﻿@model LoginViewModel
+@{
+    ViewBag.Title = "Iniciar sesión";
+}
+<div class="login-logo">
+    <img src="@Url.Content("~/Content/img/logo.png")" alt="Formula Tickets" width="900" height="560" />
+</div>
+<div class="card login-card">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Iniciar sesión</h1>
+        <p class="text-muted mb-4">Taller FormulaTickets</p>
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.returnUrl)
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.correo, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.correo, new { @class = "form-control", type = "email", autofocus = "autofocus", autocomplete = "username" })
+                @Html.ValidationMessageFor(m => m.correo)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.password, new { @class = "form-label" })
+                @Html.PasswordFor(m => m.password, new { @class = "form-control", autocomplete = "current-password" })
+                @Html.ValidationMessageFor(m => m.password)
+            </div>
+            <div class="form-check mb-3">
+                @Html.CheckBoxFor(m => m.recordar, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.recordar, new { @class = "form-check-label" })
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Entrar</button>
+        }
+        <p class="small text-muted mt-3 mb-0">¿No tiene acceso? Solicítelo a su mecánico en el taller.</p>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,19 @@
+﻿@model Cliente
+@{
+    ViewBag.Title = "Nuevo cliente";
+}
+<h1 class="h3 mb-3">Nuevo cliente</h1>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.Partial("_Form", Model)
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-link" })
+        }
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

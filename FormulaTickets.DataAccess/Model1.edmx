@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="FormulaTicketsDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="FormulaTicketsDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Cliente">
           <Key>
             <PropertyRef Name="id" />
@@ -13,6 +13,7 @@
           <Property Name="nombre" Type="varchar" MaxLength="100" Nullable="false" />
           <Property Name="telefono_1" Type="varchar" MaxLength="20" />
           <Property Name="telefono_2" Type="varchar" MaxLength="20" />
+          <Property Name="cedula" Type="varchar" MaxLength="20" />
         </EntityType>
         <EntityType Name="Detalle_Ticket">
           <Key>
@@ -32,7 +33,7 @@
           <Property Name="provincia" Type="varchar" MaxLength="50" />
           <Property Name="ciudad" Type="varchar" MaxLength="50" />
           <Property Name="zip" Type="varchar" MaxLength="20" />
-          <Property Name="calle" Type="text" />
+          <Property Name="calle" Type="varchar(max)" />
         </EntityType>
         <EntityType Name="Inventario">
           <Key>
@@ -53,6 +54,9 @@
           <Property Name="id_vehiculo" Type="int" Nullable="false" />
           <Property Name="estado" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="fecha_creacion" Type="datetime" />
+          <Property Name="fecha_prevista" Type="datetime" />
+          <Property Name="anotaciones" Type="varchar(max)" />
+          <Property Name="id_mecanico" Type="int" />
         </EntityType>
         <EntityType Name="Updates">
           <Key>
@@ -62,7 +66,19 @@
           <Property Name="id_ticket" Type="int" Nullable="false" />
           <Property Name="fecha" Type="datetime" />
           <Property Name="titulo" Type="varchar" MaxLength="100" Nullable="false" />
-          <Property Name="descripcion" Type="text" Nullable="false" />
+          <Property Name="descripcion" Type="varchar(max)" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Usuario">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="nombre" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="correo" Type="varchar" MaxLength="150" Nullable="false" />
+          <Property Name="telefono" Type="varchar" MaxLength="20" />
+          <Property Name="password_hash" Type="varchar" MaxLength="200" Nullable="false" />
+          <Property Name="rol" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="id_cliente" Type="int" />
         </EntityType>
         <EntityType Name="Vehiculo">
           <Key>
@@ -129,6 +145,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="fk_ticket_mecanico">
+          <End Role="Usuario" Type="Self.Usuario" Multiplicity="0..1" />
+          <End Role="Ticket" Type="Self.Ticket" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Usuario">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Ticket">
+              <PropertyRef Name="id_mecanico" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="fk_ticket_vehiculo">
           <End Role="Vehiculo" Type="Self.Vehiculo" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -154,6 +182,18 @@
             </Principal>
             <Dependent Role="Updates">
               <PropertyRef Name="id_ticket" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="fk_usuario_cliente">
+          <End Role="Cliente" Type="Self.Cliente" Multiplicity="0..1" />
+          <End Role="Usuario" Type="Self.Usuario" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cliente">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Usuario">
+              <PropertyRef Name="id_cliente" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -190,6 +230,7 @@
           <EntitySet Name="Inventario" EntityType="Self.Inventario" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Ticket" EntityType="Self.Ticket" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Updates" EntityType="Self.Updates" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Usuario" EntityType="Self.Usuario" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Vehiculo" EntityType="Self.Vehiculo" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="VehiculoSpecs" EntityType="Self.VehiculoSpecs" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="fk_detalle_inventario" Association="Self.fk_detalle_inventario">
@@ -204,6 +245,10 @@
             <End Role="Cliente" EntitySet="Cliente" />
             <End Role="Direccion" EntitySet="Direccion" />
           </AssociationSet>
+          <AssociationSet Name="fk_ticket_mecanico" Association="Self.fk_ticket_mecanico">
+            <End Role="Usuario" EntitySet="Usuario" />
+            <End Role="Ticket" EntitySet="Ticket" />
+          </AssociationSet>
           <AssociationSet Name="fk_ticket_vehiculo" Association="Self.fk_ticket_vehiculo">
             <End Role="Vehiculo" EntitySet="Vehiculo" />
             <End Role="Ticket" EntitySet="Ticket" />
@@ -211,6 +256,10 @@
           <AssociationSet Name="fk_updates_ticket" Association="Self.fk_updates_ticket">
             <End Role="Ticket" EntitySet="Ticket" />
             <End Role="Updates" EntitySet="Updates" />
+          </AssociationSet>
+          <AssociationSet Name="fk_usuario_cliente" Association="Self.fk_usuario_cliente">
+            <End Role="Cliente" EntitySet="Cliente" />
+            <End Role="Usuario" EntitySet="Usuario" />
           </AssociationSet>
           <AssociationSet Name="fk_vehiculo_cliente" Association="Self.fk_vehiculo_cliente">
             <End Role="Cliente" EntitySet="Cliente" />
@@ -221,8 +270,7 @@
             <End Role="Vehiculo" EntitySet="Vehiculo" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="FormulaTicketsDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -236,6 +284,8 @@
           <Property Name="telefono_2" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <NavigationProperty Name="Direccion" Relationship="Self.fk_direccion_cliente" FromRole="Cliente" ToRole="Direccion" />
           <NavigationProperty Name="Vehiculo" Relationship="Self.fk_vehiculo_cliente" FromRole="Cliente" ToRole="Vehiculo" />
+          <Property Name="cedula" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="Usuario" Relationship="FormulaTicketsDBModel.fk_usuario_cliente" FromRole="Cliente" ToRole="Usuario" />
         </EntityType>
         <EntityType Name="Detalle_Ticket">
           <Key>
@@ -283,6 +333,10 @@
           <NavigationProperty Name="Detalle_Ticket" Relationship="Self.fk_detalle_ticket" FromRole="Ticket" ToRole="Detalle_Ticket" />
           <NavigationProperty Name="Vehiculo" Relationship="Self.fk_ticket_vehiculo" FromRole="Ticket" ToRole="Vehiculo" />
           <NavigationProperty Name="Updates" Relationship="Self.fk_updates_ticket" FromRole="Ticket" ToRole="Updates" />
+          <Property Name="fecha_prevista" Type="DateTime" Precision="3" />
+          <Property Name="anotaciones" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="id_mecanico" Type="Int32" />
+          <NavigationProperty Name="Usuario" Relationship="FormulaTicketsDBModel.fk_ticket_mecanico" FromRole="Ticket" ToRole="Usuario" />
         </EntityType>
         <EntityType Name="Updates">
           <Key>
@@ -455,7 +509,54 @@
             <End Role="VehiculoSpecs" EntitySet="VehiculoSpecs" />
             <End Role="Vehiculo" EntitySet="Vehiculo" />
           </AssociationSet>
+          <EntitySet Name="Usuario" EntityType="FormulaTicketsDBModel.Usuario" />
+          <AssociationSet Name="fk_usuario_cliente" Association="FormulaTicketsDBModel.fk_usuario_cliente">
+            <End Role="Cliente" EntitySet="Cliente" />
+            <End Role="Usuario" EntitySet="Usuario" />
+          </AssociationSet>
+          <AssociationSet Name="fk_ticket_mecanico" Association="FormulaTicketsDBModel.fk_ticket_mecanico">
+            <End Role="Usuario" EntitySet="Usuario" />
+            <End Role="Ticket" EntitySet="Ticket" />
+          </AssociationSet>
         </EntityContainer>
+        <EntityType Name="Usuario">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="nombre" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="correo" Type="String" Nullable="false" MaxLength="150" FixedLength="false" Unicode="false" />
+          <Property Name="telefono" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="password_hash" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="rol" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="id_cliente" Type="Int32" />
+          <NavigationProperty Name="Cliente" Relationship="FormulaTicketsDBModel.fk_usuario_cliente" FromRole="Usuario" ToRole="Cliente" />
+          <NavigationProperty Name="Ticket" Relationship="FormulaTicketsDBModel.fk_ticket_mecanico" FromRole="Usuario" ToRole="Ticket" />
+        </EntityType>
+        <Association Name="fk_usuario_cliente">
+          <End Type="FormulaTicketsDBModel.Cliente" Role="Cliente" Multiplicity="0..1" />
+          <End Type="FormulaTicketsDBModel.Usuario" Role="Usuario" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cliente">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Usuario">
+              <PropertyRef Name="id_cliente" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="fk_ticket_mecanico">
+          <End Type="FormulaTicketsDBModel.Usuario" Role="Usuario" Multiplicity="0..1" />
+          <End Type="FormulaTicketsDBModel.Ticket" Role="Ticket" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Usuario">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Ticket">
+              <PropertyRef Name="id_mecanico" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -465,6 +566,7 @@
           <EntitySetMapping Name="Cliente">
             <EntityTypeMapping TypeName="FormulaTicketsDBModel.Cliente">
               <MappingFragment StoreEntitySet="Cliente">
+                <ScalarProperty Name="cedula" ColumnName="cedula" />
                 <ScalarProperty Name="id" ColumnName="id" />
                 <ScalarProperty Name="nombre" ColumnName="nombre" />
                 <ScalarProperty Name="telefono_1" ColumnName="telefono_1" />
@@ -509,6 +611,9 @@
           <EntitySetMapping Name="Ticket">
             <EntityTypeMapping TypeName="FormulaTicketsDBModel.Ticket">
               <MappingFragment StoreEntitySet="Ticket">
+                <ScalarProperty Name="id_mecanico" ColumnName="id_mecanico" />
+                <ScalarProperty Name="anotaciones" ColumnName="anotaciones" />
+                <ScalarProperty Name="fecha_prevista" ColumnName="fecha_prevista" />
                 <ScalarProperty Name="id" ColumnName="id" />
                 <ScalarProperty Name="id_vehiculo" ColumnName="id_vehiculo" />
                 <ScalarProperty Name="estado" ColumnName="estado" />
@@ -551,6 +656,19 @@
                 <ScalarProperty Name="modelo_caliper_requerido" ColumnName="modelo_caliper_requerido" />
                 <ScalarProperty Name="modelo_pastilla_requerido" ColumnName="modelo_pastilla_requerido" />
                 <ScalarProperty Name="medida_aro_requerida" ColumnName="medida_aro_requerida" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Usuario">
+            <EntityTypeMapping TypeName="FormulaTicketsDBModel.Usuario">
+              <MappingFragment StoreEntitySet="Usuario">
+                <ScalarProperty Name="id_cliente" ColumnName="id_cliente" />
+                <ScalarProperty Name="rol" ColumnName="rol" />
+                <ScalarProperty Name="password_hash" ColumnName="password_hash" />
+                <ScalarProperty Name="telefono" ColumnName="telefono" />
+                <ScalarProperty Name="correo" ColumnName="correo" />
+                <ScalarProperty Name="nombre" ColumnName="nombre" />
+                <ScalarProperty Name="id" ColumnName="id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

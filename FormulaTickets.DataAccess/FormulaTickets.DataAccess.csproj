@@ -90,6 +90,9 @@
     <Compile Include="Updates.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="Usuario.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
     <Compile Include="Vehiculo.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>

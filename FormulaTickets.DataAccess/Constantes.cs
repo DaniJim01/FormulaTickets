@@ -26,6 +26,40 @@ namespace FormulaTickets.DataAccess
     }
 
     /// <summary>
+    /// Roles de la columna Usuario.rol.
+    ///  - Administrador: todo, incluido usuarios/roles, inventario y catálogo.
+    ///  - Mecanico: clientes, vehículos y tickets (crear, actualizar, cambiar estado, repuestos).
+    ///  - Cliente: el "usuario" final; solo ve el historial y estado de sus propios tickets.
+    /// </summary>
+    public static class RolUsuario
+    {
+        public const string Administrador = "Administrador";
+        public const string Mecanico = "Mecanico";
+        public const string Cliente = "Cliente";
+
+        /// <summary>Para [Authorize(Roles = ...)]: personal del taller.</summary>
+        public const string Personal = Administrador + "," + Mecanico;
+
+        public static readonly string[] Todos = { Administrador, Mecanico, Cliente };
+
+        public static bool EsValido(string rol)
+        {
+            return Todos.Contains(rol);
+        }
+
+        public static string Nombre(string rol)
+        {
+            switch (rol)
+            {
+                case Administrador: return "Administrador";
+                case Mecanico: return "Mecánico";
+                case Cliente: return "Cliente";
+                default: return rol;
+            }
+        }
+    }
+
+    /// <summary>
     /// Categorías de Inventario que se pueden cruzar con VehiculoSpecs
     /// para saber si un producto es compatible con un vehículo.
     /// El valor de Inventario.categoria debe coincidir (sin importar mayúsculas).

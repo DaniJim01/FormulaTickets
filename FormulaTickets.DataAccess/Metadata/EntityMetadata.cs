@@ -24,6 +24,37 @@ namespace FormulaTickets.DataAccess
         [RegularExpression(@"^[0-9+\-\s()]*$", ErrorMessage = "Solo números, espacios, + - ( )")]
         [Display(Name = "Teléfono secundario")]
         public string telefono_2 { get; set; }
+
+        [StringLength(20, ErrorMessage = "Máximo 20 caracteres.")]
+        [Display(Name = "Cédula")]
+        public string cedula { get; set; }
+    }
+
+    [MetadataType(typeof(UsuarioMetadata))]
+    public partial class Usuario { }
+
+    public class UsuarioMetadata
+    {
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        [StringLength(100)]
+        [Display(Name = "Nombre")]
+        public string nombre { get; set; }
+
+        [Required(ErrorMessage = "El correo es obligatorio.")]
+        [StringLength(150)]
+        [EmailAddress(ErrorMessage = "Correo inválido.")]
+        [Display(Name = "Correo")]
+        public string correo { get; set; }
+
+        [StringLength(20)]
+        [Display(Name = "Teléfono")]
+        public string telefono { get; set; }
+
+        [Display(Name = "Rol")]
+        public string rol { get; set; }
+
+        [Display(Name = "Cliente asociado")]
+        public int? id_cliente { get; set; }
     }
 
     [MetadataType(typeof(DireccionMetadata))]
@@ -159,6 +190,17 @@ namespace FormulaTickets.DataAccess
         [Display(Name = "Fecha de creación")]
         [DisplayFormat(DataFormatString = "{0:dd/MM/yyyy HH:mm}")]
         public System.DateTime? fecha_creacion { get; set; }
+
+        [Display(Name = "Fecha prevista de finalización")]
+        [DisplayFormat(DataFormatString = "{0:dd/MM/yyyy}")]
+        public System.DateTime? fecha_prevista { get; set; }
+
+        [DataType(DataType.MultilineText)]
+        [Display(Name = "Anotaciones")]
+        public string anotaciones { get; set; }
+
+        [Display(Name = "Mecánico asignado")]
+        public int? id_mecanico { get; set; }
     }
 
     [MetadataType(typeof(UpdatesMetadata))]

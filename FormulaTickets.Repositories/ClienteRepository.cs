@@ -27,7 +27,8 @@ namespace FormulaTickets.Repositories
                 termino = termino.Trim();
                 query = query.Where(c => c.nombre.Contains(termino)
                                       || c.telefono_1.Contains(termino)
-                                      || c.telefono_2.Contains(termino));
+                                      || c.telefono_2.Contains(termino)
+                                      || c.cedula.Contains(termino));
             }
 
             return query.OrderBy(c => c.nombre).ToList();

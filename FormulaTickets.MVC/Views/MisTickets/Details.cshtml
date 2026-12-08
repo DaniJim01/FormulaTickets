@@ -1,0 +1,95 @@
+﻿@model TicketDetailsViewModel
+@{
+    var t = Model.Ticket;
+    ViewBag.Title = "Ticket #" + t.id;
+    var mecanico = t.Usuario;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Ticket #@t.id @Html.Partial("_EstadoBadge", t.estado)</h1>
+    @Html.ActionLink("← Mis tickets", "Index", null, new { @class = "btn btn-outline-secondary" })
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Vehículo</dt><dd class="col-sm-8">@Ui.Vehiculo(t.Vehiculo)</dd>
+                    <dt class="col-sm-4">Estado actual</dt><dd class="col-sm-8">@Html.Partial("_EstadoBadge", t.estado)</dd>
+                    <dt class="col-sm-4">Ingreso</dt><dd class="col-sm-8">@Ui.FechaHora(t.fecha_creacion)</dd>
+                    <dt class="col-sm-4">Fecha prevista</dt><dd class="col-sm-8">@Ui.Fecha(t.fecha_prevista)</dd>
+                    @if (!string.IsNullOrWhiteSpace(t.anotaciones))
+                    {
+                        <dt class="col-sm-4">Anotaciones</dt><dd class="col-sm-8 texto-multilinea">@t.anotaciones</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header"><strong>Avances del trabajo</strong></div>
+            <div class="card-body">
+                <div class="bitacora">
+                    @foreach (var u in Model.Updates)
+                    {
+                        <div class="entrada">
+                            <div class="small text-muted">@Ui.FechaHora(u.fecha)</div>
+                            <div class="fw-semibold">@u.titulo</div>
+                            <div class="texto-multilinea">@u.descripcion</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Repuestos.Any())
+        {
+            <div class="card">
+                <div class="card-header"><strong>Repuestos utilizados</strong></div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in Model.Repuestos)
+                            {
+                                <tr>
+                                    <td>@d.Inventario.nombre_producto</td>
+                                    <td class="text-end">@d.cantidad</td>
+                                    <td class="text-end">@Ui.Dinero(d.Inventario.precio)</td>
+                                    <td class="text-end">@Ui.Dinero(d.cantidad * d.Inventario.precio)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot><tr><th colspan="3" class="text-end">Total repuestos</th><th class="text-end">@Ui.Dinero(Model.TotalRepuestos)</th></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><strong>Contactar al mecánico</strong></div>
+            <div class="card-body">
+                @if (mecanico == null)
+                {
+                    <p class="text-muted mb-0">Aún no hay un mecánico asignado a este ticket.</p>
+                }
+                else
+                {
+                    <p class="mb-2"><strong>@mecanico.nombre</strong></p>
+                    <div class="d-grid gap-2">
+                        @if (!string.IsNullOrWhiteSpace(mecanico.telefono))
+                        {
+                            <a class="btn btn-outline-primary" href="tel:@Ui.Digitos(mecanico.telefono)">Llamar · @mecanico.telefono</a>
+                            <a class="btn btn-success" target="_blank" rel="noopener"
+                               href="https://wa.me/@Ui.WhatsApp(mecanico.telefono)?text=@Url.Encode("Hola, consulto por el ticket #" + t.id + " (" + t.Vehiculo.placa + ").")">WhatsApp</a>
+                        }
+                        <a class="btn btn-outline-secondary"
+                           href="mailto:@mecanico.correo?subject=@Uri.EscapeDataString("Consulta ticket #" + t.id + " - " + t.Vehiculo.placa)">Correo · @mecanico.correo</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

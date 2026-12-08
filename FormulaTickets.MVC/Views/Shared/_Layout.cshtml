@@ -1,49 +1,98 @@
-﻿<!DOCTYPE html>
-<html>
+﻿@{
+    var usuario = Sesion.Actual;
+    // La versión cambia cada vez que se edita el CSS, para que el navegador no use una copia vieja.
+    var versionCss = System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/Site.css")).Ticks;
+    var seccion = (string)ViewContext.RouteData.Values["controller"];
+    Func<string, string> activo = c => string.Equals(c, seccion, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0b0d" />
     <title>@ViewBag.Title - FormulaTickets</title>
+    <link rel="icon" type="image/png" href="@Url.Content("~/Content/img/favicon.png")" />
     @Styles.Render("~/Content/css")
+    <link rel="stylesheet" href="@Url.Content("~/Content/Site.css")?v=@versionCss" />
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-xl navbar-dark navbar-racing">
         <div class="container">
-            @Html.ActionLink("FormulaTickets", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Tickets", "Index", "Tickets", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Clientes", "Index", "Clientes", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Vehículos", "Index", "Vehiculos", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Catálogo", "Index", "VehiculosSpecs", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Inventario", "Index", "Inventario", new { area = "" }, new { @class = "nav-link" })</li>
-                </ul>
-            </div>
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                <img src="@Url.Content("~/Content/img/logo-banderas.png")" alt="" width="73" height="32" />
+                <span class="marca-texto"><span class="marca">Formula</span>Tickets</span>
+            </a>
+            @if (usuario != null)
+            {
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto">
+                        @if (usuario.EsCliente)
+                        {
+                            <li class="nav-item">@Html.ActionLink("Mis tickets", "Index", "MisTickets", null, new { @class = activo("MisTickets") })</li>
+                        }
+                        @if (usuario.EsPersonal)
+                        {
+                            <li class="nav-item">@Html.ActionLink("Panel", "Index", "Home", null, new { @class = activo("Home") })</li>
+                            <li class="nav-item">@Html.ActionLink("Tickets", "Index", "Tickets", null, new { @class = activo("Tickets") })</li>
+                            <li class="nav-item">@Html.ActionLink("Clientes", "Index", "Clientes", null, new { @class = activo("Clientes") })</li>
+                            <li class="nav-item">@Html.ActionLink("Vehículos", "Index", "Vehiculos", null, new { @class = activo("Vehiculos") })</li>
+                            <li class="nav-item">@Html.ActionLink("Catálogo", "Index", "VehiculosSpecs", null, new { @class = activo("VehiculosSpecs") })</li>
+                            <li class="nav-item">@Html.ActionLink("Inventario", "Index", "Inventario", null, new { @class = activo("Inventario") })</li>
+                        }
+                        @if (usuario.EsAdministrador)
+                        {
+                            <li class="nav-item">@Html.ActionLink("Usuarios", "Index", "Usuarios", null, new { @class = activo("Usuarios") })</li>
+                            <li class="nav-item">@Html.ActionLink("Testing", "Index", "Testing", null, new { @class = activo("Testing") })</li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @usuario.Nombre
+                                <span class="badge @Ui.ClaseRol(usuario.Rol) ms-1">@RolUsuario.Nombre(usuario.Rol)</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><span class="dropdown-item-text small text-muted">@usuario.Correo</span></li>
+                                <li>@Html.ActionLink("Cambiar contraseña", "CambiarPassword", "Account", null, new { @class = "dropdown-item" })</li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item">Cerrar sesión</button>
+                                    }
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            }
         </div>
     </nav>
     <div class="container body-content">
         @if (TempData["Exito"] != null)
         {
-            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
                 @TempData["Exito"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         }
         @if (TempData["Advertencia"] != null)
         {
-            <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 @TempData["Advertencia"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         }
         @if (TempData["Error"] != null)
         {
-            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 @TempData["Error"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>

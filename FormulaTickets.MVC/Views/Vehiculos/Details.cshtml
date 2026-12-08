@@ -1,0 +1,62 @@
+﻿@model Vehiculo
+@{
+    ViewBag.Title = Model.placa;
+    var s = Model.VehiculoSpecs;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">@Ui.Vehiculo(Model)</h1>
+    <div>
+        @Html.ActionLink("+ Nuevo ticket", "Create", "Tickets", new { idVehiculo = Model.id }, new { @class = "btn btn-primary" })
+        @Html.ActionLink("Editar", "Edit", new { id = Model.id }, new { @class = "btn btn-outline-primary" })
+        @if (Sesion.Actual.EsAdministrador)
+        {
+            @Html.ActionLink("Eliminar", "Delete", new { id = Model.id }, new { @class = "btn btn-outline-danger" })
+        }
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Html.ActionLink(Model.Cliente.nombre, "Details", "Clientes", new { id = Model.id_cliente }, null)</dd>
+                    <dt class="col-sm-4">Placa</dt><dd class="col-sm-8">@Model.placa</dd>
+                    <dt class="col-sm-4">Marca / modelo</dt><dd class="col-sm-8">@s.marca @s.modelo</dd>
+                    <dt class="col-sm-4">Año</dt><dd class="col-sm-8">@s.anio</dd>
+                    <dt class="col-sm-4">Kilometraje</dt><dd class="col-sm-8">@((Model.kilometraje ?? 0).ToString("N0")) km</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><strong>Especificaciones requeridas</strong></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Aceite</dt><dd class="col-sm-7">@(s.viscosidad_aceite_requerida ?? "—")</dd>
+                    <dt class="col-sm-5">Filtro</dt><dd class="col-sm-7">@(s.tipo_filtro_requerido ?? "—")</dd>
+                    <dt class="col-sm-5">Llanta</dt><dd class="col-sm-7">@(s.medida_llanta_requerida ?? "—")</dd>
+                    <dt class="col-sm-5">Aro</dt><dd class="col-sm-7">@(s.medida_aro_requerida ?? "—")</dd>
+                    <dt class="col-sm-5">Caliper</dt><dd class="col-sm-7">@(s.modelo_caliper_requerido ?? "—")</dd>
+                    <dt class="col-sm-5">Pastillas</dt><dd class="col-sm-7">@(s.modelo_pastilla_requerido ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><strong>Historial de tickets</strong></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var t in Model.Ticket.OrderByDescending(x => x.fecha_creacion))
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@Html.ActionLink("#" + t.id, "Details", "Tickets", new { id = t.id }, null) · @Ui.Fecha(t.fecha_creacion)</span>
+                        @Html.Partial("_EstadoBadge", t.estado)
+                    </li>
+                }
+                @if (!Model.Ticket.Any())
+                {
+                    <li class="list-group-item text-muted">Sin tickets.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

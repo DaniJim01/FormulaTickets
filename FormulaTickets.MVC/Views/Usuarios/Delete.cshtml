@@ -1,0 +1,20 @@
+﻿@model Usuario
+@{
+    ViewBag.Title = "Eliminar usuario";
+}
+<h1 class="h3 mb-3">Eliminar usuario</h1>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        <p>¿Seguro que desea eliminar a <strong>@Model.nombre</strong> (@Model.correo, <span class="badge @Ui.ClaseRol(Model.rol)">@RolUsuario.Nombre(Model.rol)</span>)?</p>
+        @if (ViewBag.TieneTickets)
+        {
+            <div class="alert alert-warning">Tiene tickets asignados como mecánico: quedarán <strong>sin mecánico asignado</strong>.</div>
+        }
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Eliminar</button>
+            @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-link" })
+        }
+    </div>
+</div>

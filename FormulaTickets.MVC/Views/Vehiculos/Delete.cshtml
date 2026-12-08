@@ -1,0 +1,23 @@
+﻿@model Vehiculo
+@{
+    ViewBag.Title = "Eliminar vehículo";
+}
+<h1 class="h3 mb-3">Eliminar vehículo</h1>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        <p>¿Eliminar <strong>@Ui.Vehiculo(Model)</strong> de @Model.Cliente.nombre?</p>
+        @if (Model.Ticket.Any())
+        {
+            <div class="alert alert-danger">No se puede eliminar: tiene @Model.Ticket.Count ticket(s) en su historial.</div>
+        }
+        else
+        {
+            using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+            }
+        }
+        @Html.ActionLink("Cancelar", "Details", new { id = Model.id }, new { @class = "btn btn-link px-0 mt-2" })
+    </div>
+</div>

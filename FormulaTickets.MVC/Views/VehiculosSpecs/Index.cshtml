@@ -1,0 +1,37 @@
+﻿@model IEnumerable<VehiculoSpecs>
+@{
+    ViewBag.Title = "Catálogo de vehículos";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Catálogo de vehículos</h1>
+    @Html.ActionLink("+ Agregar modelo", "Create", null, new { @class = "btn btn-primary" })
+</div>
+<p class="text-muted">Qué necesita cada marca/modelo/año: aceite, filtro, llantas, aros, caliper y pastillas.</p>
+@using (Html.BeginForm("Index", "VehiculosSpecs", FormMethod.Get, new { @class = "row g-2 mb-3" }))
+{
+    <div class="col-md-5"><input type="search" name="q" value="@ViewBag.Busqueda" class="form-control" placeholder="Marca o modelo" /></div>
+    <div class="col-md-2"><input type="number" name="anio" value="@ViewBag.Anio" class="form-control" placeholder="Año" /></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Buscar</button></div>
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead><tr><th>Marca</th><th>Modelo</th><th>Año</th><th>Aceite</th><th>Filtro</th><th>Llanta</th><th>Aro</th><th>Caliper</th><th>Pastillas</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.marca</td><td>@s.modelo</td><td>@s.anio</td>
+                        <td>@s.viscosidad_aceite_requerida</td><td>@s.tipo_filtro_requerido</td><td>@s.medida_llanta_requerida</td>
+                        <td>@s.medida_aro_requerida</td><td>@s.modelo_caliper_requerido</td><td>@s.modelo_pastilla_requerido</td>
+                        <td class="text-end text-nowrap">@Html.ActionLink("Ver", "Details", new { id = s.id }, new { @class = "btn btn-sm btn-outline-primary" })</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="10" class="text-muted">No hay modelos en el catálogo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+﻿@model IEnumerable<Cliente>
+@{
+    ViewBag.Title = "Clientes";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Clientes</h1>
+    @Html.ActionLink("+ Nuevo cliente", "Create", null, new { @class = "btn btn-primary" })
+</div>
+@using (Html.BeginForm("Index", "Clientes", FormMethod.Get, new { @class = "row g-2 mb-3" }))
+{
+    <div class="col-md-6"><input type="search" name="q" value="@ViewBag.Busqueda" class="form-control" placeholder="Nombre, cédula o teléfono" /></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Buscar</button></div>
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>Teléfono 2</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@Html.ActionLink(c.nombre, "Details", new { id = c.id })</td>
+                        <td>@c.cedula</td>
+                        <td>@c.telefono_1</td>
+                        <td>@c.telefono_2</td>
+                        <td class="text-end">@Html.ActionLink("Abrir", "Details", new { id = c.id }, new { @class = "btn btn-sm btn-outline-primary" })</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-muted">No se encontraron clientes.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

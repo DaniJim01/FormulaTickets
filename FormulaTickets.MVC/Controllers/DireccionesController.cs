@@ -1,5 +1,6 @@
 ﻿using System.Web.Mvc;
 using FormulaTickets.DataAccess;
+using FormulaTickets.MVC.Seguridad;
 using FormulaTickets.Repositories;
 
 namespace FormulaTickets.MVC.Controllers
@@ -8,6 +9,7 @@ namespace FormulaTickets.MVC.Controllers
     /// Direcciones de un cliente. Siempre se llega desde Clientes/Details/{id}
     /// y se vuelve a esa pantalla al terminar.
     /// </summary>
+    [Autorizar(RolUsuario.Personal)]
     public class DireccionesController : BaseController
     {
         public DireccionesController() { }

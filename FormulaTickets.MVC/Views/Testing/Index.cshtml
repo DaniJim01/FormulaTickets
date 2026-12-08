@@ -1,0 +1,75 @@
+﻿@{
+    ViewBag.Title = "Testing";
+    var conteos = (IDictionary<string, int>)ViewBag.Conteos;
+    int max = ViewBag.MaximoPorLote;
+    int maxUsuarios = ViewBag.MaximoUsuarios;
+}
+<h1 class="h3 mb-1">Testing</h1>
+<p class="text-muted">Generadores de datos semi aleatorios para probar la aplicación. Los datos se guardan en la base real.</p>
+
+<div class="row g-3 mb-4">
+    @foreach (var c in conteos)
+    {
+        <div class="col-6 col-md-2">
+            <div class="card card-stat h-100"><div class="card-body">
+                <div class="text-muted small">@c.Key</div>
+                <div class="numero">@c.Value</div>
+            </div></div>
+        </div>
+    }
+</div>
+
+@helper Generador(string tipo, string titulo, string descripcion, int valor, int maximo, bool conVehiculos = false)
+{
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5">@titulo</h2>
+                <p class="text-muted small flex-grow-1">@descripcion</p>
+                @using (Html.BeginForm("Generar", "Testing", FormMethod.Post, new { @class = "generador" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="tipo" value="@tipo" />
+                    <div class="row g-2 align-items-end">
+                        <div class="col">
+                            <label class="form-label small mb-1" for="cantidad_@tipo">Cantidad (1–@maximo)</label>
+                            <input type="number" class="form-control" id="cantidad_@tipo" name="cantidad" value="@valor" min="1" max="@maximo" required />
+                        </div>
+                        @if (conVehiculos)
+                        {
+                            <div class="col">
+                                <label class="form-label small mb-1" for="maxVehiculos">Vehículos máx. c/u</label>
+                                <input type="number" class="form-control" id="maxVehiculos" name="maxVehiculos" value="2" min="0" max="5" />
+                            </div>
+                        }
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">Generar</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-3">
+    @Generador("catalogo", "Catálogo de vehículos", "Modelos reales (Toyota, Hyundai, Nissan…) de distintos años con su aceite, filtro, llanta, aro, caliper y pastillas. No repite marca/modelo/año.", 10, max)
+    @Generador("inventario", "Inventario", "Aceites, filtros, llantas, calipers, pastillas y aros con especificaciones compatibles con el catálogo, stock entre 0 y 30 y precios variables.", 20, max)
+    @Generador("clientes", "Clientes y vehículos", "Clientes con nombre, cédula, teléfonos y dirección en Costa Rica, cada uno con vehículos de placa única. Si el catálogo está vacío, lo genera.", 10, max, true)
+    @Generador("mecanicos", "Mecánicos", "Usuarios con rol Mecánico y correo @prueba.test. Contraseña: " + ViewBag.PasswordPrueba, 3, maxUsuarios)
+    @Generador("accesos", "Accesos de cliente", "Crea usuario de portal (rol Cliente) a clientes que aún no tienen uno. Contraseña: " + ViewBag.PasswordPrueba, 5, maxUsuarios)
+    @Generador("tickets", "Tickets", "Tickets con estado, fechas, mecánico, anotaciones, bitácora y repuestos aleatorios (descuenta stock real). Si no hay vehículos, los genera.", 15, max)
+</div>
+
+@section scripts {
+    <script>
+        // Evita doble envío y muestra que está trabajando.
+        document.querySelectorAll('form.generador').forEach(function (f) {
+            f.addEventListener('submit', function () {
+                var b = f.querySelector('button[type=submit]');
+                b.disabled = true;
+                b.textContent = 'Generando…';
+            });
+        });
+    </script>
+}

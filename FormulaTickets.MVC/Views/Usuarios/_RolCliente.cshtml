@@ -1,0 +1,10 @@
+﻿@* Muestra/oculta el selector de cliente según el rol elegido. *@
+<script>
+    (function () {
+        var rol = document.getElementById('rol');
+        var bloque = document.getElementById('bloqueCliente');
+        function actualizar() { bloque.style.display = rol.value === '@RolUsuario.Cliente' ? '' : 'none'; }
+        rol.addEventListener('change', actualizar);
+        actualizar();
+    })();
+</script>

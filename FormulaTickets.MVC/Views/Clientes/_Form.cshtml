@@ -1,0 +1,24 @@
+﻿@model Cliente
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+<div class="mb-3">
+    @Html.LabelFor(m => m.nombre, new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.nombre, new { @class = "form-control" })
+    @Html.ValidationMessageFor(m => m.nombre)
+</div>
+<div class="mb-3">
+    @Html.LabelFor(m => m.cedula, new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.cedula, new { @class = "form-control" })
+    @Html.ValidationMessageFor(m => m.cedula)
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.telefono_1, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.telefono_1, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.telefono_1)
+    </div>
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.telefono_2, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.telefono_2, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.telefono_2)
+    </div>
+</div>

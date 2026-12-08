@@ -1,0 +1,24 @@
+﻿@model Ticket
+@{
+    ViewBag.Title = "Eliminar ticket";
+}
+<h1 class="h3 mb-3">Eliminar ticket #@Model.id</h1>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        <p>Vehículo: <strong>@Ui.Vehiculo(Model.Vehiculo)</strong> · Cliente: <strong>@Model.Vehiculo.Cliente.nombre</strong></p>
+        <p>Estado: @Html.Partial("_EstadoBadge", Model.estado) · Repuestos: @Model.Detalle_Ticket.Sum(d => d.cantidad)</p>
+        <div class="alert alert-warning">
+            Se borrará el ticket con su bitácora.
+            @if (Model.estado != EstadoTicket.Terminado)
+            {
+                <text>Como no está terminado, los repuestos se devolverán al inventario.</text>
+            }
+        </div>
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Eliminar</button>
+            @Html.ActionLink("Cancelar", "Details", new { id = Model.id }, new { @class = "btn btn-link" })
+        }
+    </div>
+</div>

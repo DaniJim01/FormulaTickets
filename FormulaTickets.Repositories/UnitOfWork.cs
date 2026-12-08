@@ -14,6 +14,7 @@ namespace FormulaTickets.Repositories
         ITicketRepository Tickets { get; }
         IUpdatesRepository Updates { get; }
         IDetalleTicketRepository DetallesTicket { get; }
+        IUsuarioRepository Usuarios { get; }
 
         /// <summary>Guarda todos los cambios pendientes (equivale a SaveChanges).</summary>
         int Complete();
@@ -38,6 +39,7 @@ namespace FormulaTickets.Repositories
         private ITicketRepository _tickets;
         private IUpdatesRepository _updates;
         private IDetalleTicketRepository _detallesTicket;
+        private IUsuarioRepository _usuarios;
 
         public UnitOfWork() : this(new FormulaTicketsDBEntities()) { }
 
@@ -85,6 +87,11 @@ namespace FormulaTickets.Repositories
         public IDetalleTicketRepository DetallesTicket
         {
             get { return _detallesTicket ?? (_detallesTicket = new DetalleTicketRepository(_context)); }
+        }
+
+        public IUsuarioRepository Usuarios
+        {
+            get { return _usuarios ?? (_usuarios = new UsuarioRepository(_context)); }
         }
 
         public int Complete()

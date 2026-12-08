@@ -1,0 +1,51 @@
+﻿@model IEnumerable<Usuario>
+@{
+    ViewBag.Title = "Usuarios";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Usuarios y roles</h1>
+    @Html.ActionLink("+ Nuevo usuario", "Create", null, new { @class = "btn btn-primary" })
+</div>
+
+@using (Html.BeginForm("Index", "Usuarios", FormMethod.Get, new { @class = "row g-2 mb-3" }))
+{
+    <div class="col-md-5"><input type="search" name="q" value="@ViewBag.Busqueda" class="form-control" placeholder="Buscar por nombre o correo" /></div>
+    <div class="col-md-3">@Html.DropDownList("rol", (SelectList)ViewBag.Roles, "Todos los roles", new { @class = "form-select" })</div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Filtrar</button></div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Cliente asociado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.nombre</td>
+                        <td>@u.correo</td>
+                        <td>@u.telefono</td>
+                        <td><span class="badge @Ui.ClaseRol(u.rol)">@RolUsuario.Nombre(u.rol)</span></td>
+                        <td>
+                            @if (u.Cliente != null)
+                            {
+                                @Html.ActionLink(u.Cliente.nombre, "Details", "Clientes", new { id = u.Cliente.id }, null)
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @Html.ActionLink("Editar", "Edit", new { id = u.id }, new { @class = "btn btn-sm btn-outline-primary" })
+                            @if (u.id != Sesion.Actual.Id)
+                            {
+                                @Html.ActionLink("Eliminar", "Delete", new { id = u.id }, new { @class = "btn btn-sm btn-outline-danger" })
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-muted">No se encontraron usuarios.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -4,15 +4,17 @@ using System.Web.Mvc;
 using FormulaTickets.Business;
 using FormulaTickets.DataAccess;
 using FormulaTickets.MVC.Models;
+using FormulaTickets.MVC.Seguridad;
 using FormulaTickets.Repositories;
 
 namespace FormulaTickets.MVC.Controllers
 {
     /// <summary>
-    /// Pantalla principal del taller. Las acciones que modifican el ticket
-    /// (estado, bitácora, repuestos) pasan por <see cref="ITicketService"/>,
-    /// que se encarga de las transacciones y del stock.
+    /// Pantalla principal del taller (Mecánico y Administrador). Las acciones que modifican
+    /// el ticket (estado, bitácora, repuestos, datos) pasan por <see cref="ITicketService"/>,
+    /// que se encarga de las transacciones y del stock. Eliminar es solo para Administrador.
     /// </summary>
+    [Autorizar(RolUsuario.Personal)]
     public class TicketsController : BaseController
     {
         private readonly ITicketService _service;
@@ -27,15 +29,17 @@ namespace FormulaTickets.MVC.Controllers
             _service = service;
         }
 
-        // GET: Tickets?estado=En revisión&q=ABC123
-        public ActionResult Index(string estado, string q)
+        // GET: Tickets?estado=En revisión&q=ABC123&mios=true
+        public ActionResult Index(string estado, string q, bool? mios)
         {
             ViewBag.EstadoActual = estado;
             ViewBag.Busqueda = q;
+            ViewBag.Mios = mios == true;
             ViewBag.Estados = new SelectList(EstadoTicket.Todos, estado);
             ViewBag.Conteos = Uow.Tickets.ContarPorEstado();
 
-            return View(Uow.Tickets.Buscar(estado, q));
+            int? idMecanico = mios == true ? (int?)UsuarioActual.Id : null;
+            return View(Uow.Tickets.Buscar(estado, q, idMecanico));
         }
 
         // GET: Tickets/Details/5
@@ -50,8 +54,13 @@ namespace FormulaTickets.MVC.Controllers
         // GET: Tickets/Create?idVehiculo=3
         public ActionResult Create(int? idVehiculo)
         {
-            var vm = new TicketCreateViewModel { id_vehiculo = idVehiculo ?? 0 };
-            CargarVehiculos(vm);
+            var vm = new TicketCreateViewModel
+            {
+                id_vehiculo = idVehiculo ?? 0,
+                // Por defecto el ticket queda asignado al mecánico que lo crea.
+                id_mecanico = UsuarioActual.EsMecanico ? (int?)UsuarioActual.Id : null
+            };
+            CargarListas(vm);
             return View(vm);
         }
 
@@ -61,7 +70,8 @@ namespace FormulaTickets.MVC.Controllers
         {
             if (ModelState.IsValid)
             {
-                var resultado = _service.CrearTicket(vm.id_vehiculo, vm.descripcion);
+                var resultado = _service.CrearTicket(vm.id_vehiculo, vm.descripcion, vm.id_mecanico,
+                                                     vm.fecha_prevista, vm.anotaciones);
                 if (resultado.Ok)
                 {
                     Exito(resultado.Mensaje);
@@ -70,8 +80,20 @@ namespace FormulaTickets.MVC.Controllers
                 ModelState.AddModelError("", resultado.Mensaje);
             }
 
-            CargarVehiculos(vm);
+            CargarListas(vm);
             return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult EditarDatos(EditarTicketViewModel vm)
+        {
+            if (!ModelState.IsValid)
+                MensajeError(ErroresDeModelo());
+            else
+                Notificar(_service.ActualizarDatos(vm.id_ticket, vm.id_mecanico, vm.fecha_prevista, vm.anotaciones));
+
+            return RedirectToAction("Details", new { id = vm.id_ticket });
         }
 
         [HttpPost]
@@ -126,6 +148,7 @@ namespace FormulaTickets.MVC.Controllers
         }
 
         // GET: Tickets/Delete/5
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult Delete(int? id)
         {
             if (id == null) return IdInvalido();
@@ -134,6 +157,7 @@ namespace FormulaTickets.MVC.Controllers
             return View(ticket);
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
@@ -150,20 +174,6 @@ namespace FormulaTickets.MVC.Controllers
         }
 
         // ---- helpers ----
-
-        /// <summary>Traduce un ResultadoOperacion a los mensajes flash de la vista.</summary>
-        private void Notificar(ResultadoOperacion r)
-        {
-            if (r.Ok)
-            {
-                Exito(r.Mensaje);
-                if (!string.IsNullOrEmpty(r.Advertencia)) Advertencia(r.Advertencia);
-            }
-            else
-            {
-                MensajeError(r.Mensaje);
-            }
-        }
 
         private TicketDetailsViewModel ConstruirDetalle(int id)
         {
@@ -189,13 +199,34 @@ namespace FormulaTickets.MVC.Controllers
                 Compatibles = Uow.Inventario.GetCompatibles(ticket.Vehiculo.VehiculoSpecs).ToList(),
                 Productos = conStock,
                 Estados = new SelectList(EstadoTicket.Todos, ticket.estado),
+                Mecanicos = ListaMecanicos(ticket.id_mecanico),
                 CambioEstado = new CambiarEstadoViewModel { id_ticket = id, nuevoEstado = ticket.estado },
                 NuevaActualizacion = new NuevaActualizacionViewModel { id_ticket = id },
-                NuevoRepuesto = new AgregarRepuestoViewModel { id_ticket = id, cantidad = 1 }
+                NuevoRepuesto = new AgregarRepuestoViewModel { id_ticket = id, cantidad = 1 },
+                EditarDatos = new EditarTicketViewModel
+                {
+                    id_ticket = id,
+                    id_mecanico = ticket.id_mecanico,
+                    fecha_prevista = ticket.fecha_prevista,
+                    anotaciones = ticket.anotaciones
+                }
             };
         }
 
-        private void CargarVehiculos(TicketCreateViewModel vm)
+        /// <summary>Mecánicos y administradores (cualquiera del personal puede atender un ticket).</summary>
+        private IEnumerable<SelectListItem> ListaMecanicos(int? seleccionado)
+        {
+            return Uow.Usuarios.GetByRol(RolUsuario.Mecanico, RolUsuario.Administrador)
+                .Select(u => new SelectListItem
+                {
+                    Value = u.id.ToString(),
+                    Text = u.nombre + (u.rol == RolUsuario.Administrador ? " (admin)" : ""),
+                    Selected = u.id == seleccionado
+                })
+                .ToList();
+        }
+
+        private void CargarListas(TicketCreateViewModel vm)
         {
             vm.Vehiculos = Uow.Vehiculos.Buscar(null)
                 .Select(v => new SelectListItem
@@ -206,6 +237,7 @@ namespace FormulaTickets.MVC.Controllers
                     Selected = v.id == vm.id_vehiculo
                 })
                 .ToList();
+            vm.Mecanicos = ListaMecanicos(vm.id_mecanico);
         }
     }
 }

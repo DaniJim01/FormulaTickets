@@ -52,6 +52,7 @@
     <Compile Include="TicketRepository.cs" />
     <Compile Include="UnitOfWork.cs" />
     <Compile Include="UpdatesRepository.cs" />
+    <Compile Include="UsuarioRepository.cs" />
     <Compile Include="VehiculoRepository.cs" />
     <Compile Include="VehiculoSpecsRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -1,28 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+﻿using System.Linq;
 using System.Web.Mvc;
+using FormulaTickets.DataAccess;
+using FormulaTickets.MVC.Seguridad;
 
 namespace FormulaTickets.MVC.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : BaseController
     {
+        private const int UmbralStockBajo = 5;
+
+        /// <summary>
+        /// Cliente → su historial de tickets. Mecánico / Administrador → panel del taller.
+        /// </summary>
         public ActionResult Index()
         {
-            return View();
-        }
+            var u = UsuarioActual;
+            if (u == null) return RedirectToAction("Login", "Account");
+            if (u.EsCliente) return RedirectToAction("Index", "MisTickets");
 
-        public ActionResult About()
-        {
-            ViewBag.Message = "Your application description page.";
-
-            return View();
-        }
-
-        public ActionResult Contact()
-        {
-            ViewBag.Message = "Your contact page.";
+            ViewBag.Conteos = Uow.Tickets.ContarPorEstado();
+            ViewBag.Abiertos = Uow.Tickets.Buscar(null, null)
+                .Where(t => t.estado != EstadoTicket.Terminado)
+                .ToList();
+            ViewBag.MisAsignados = Uow.Tickets.Buscar(null, null, u.Id)
+                .Count(t => t.estado != EstadoTicket.Terminado);
+            ViewBag.StockBajo = Uow.Inventario.Buscar(null, null, UmbralStockBajo).Count();
+            ViewBag.TotalClientes = Uow.Clientes.Count();
+            ViewBag.TotalVehiculos = Uow.Vehiculos.Count();
 
             return View();
         }

@@ -1,0 +1,27 @@
+﻿@model VehiculoSpecs
+@{
+    ViewBag.Title = Model.marca + " " + Model.modelo;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">@Model.marca @Model.modelo @Model.anio</h1>
+    <div>
+        @Html.ActionLink("← Catálogo", "Index", null, new { @class = "btn btn-outline-secondary" })
+        @Html.ActionLink("Editar", "Edit", new { id = Model.id }, new { @class = "btn btn-outline-primary" })
+        @if (Sesion.Actual.EsAdministrador)
+        {
+            @Html.ActionLink("Eliminar", "Delete", new { id = Model.id }, new { @class = "btn btn-outline-danger" })
+        }
+    </div>
+</div>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-5">Aceite</dt><dd class="col-sm-7">@(Model.viscosidad_aceite_requerida ?? "—")</dd>
+            <dt class="col-sm-5">Filtro</dt><dd class="col-sm-7">@(Model.tipo_filtro_requerido ?? "—")</dd>
+            <dt class="col-sm-5">Llanta</dt><dd class="col-sm-7">@(Model.medida_llanta_requerida ?? "—")</dd>
+            <dt class="col-sm-5">Aro</dt><dd class="col-sm-7">@(Model.medida_aro_requerida ?? "—")</dd>
+            <dt class="col-sm-5">Caliper</dt><dd class="col-sm-7">@(Model.modelo_caliper_requerido ?? "—")</dd>
+            <dt class="col-sm-5">Pastillas</dt><dd class="col-sm-7">@(Model.modelo_pastilla_requerido ?? "—")</dd>
+        </dl>
+    </div>
+</div>

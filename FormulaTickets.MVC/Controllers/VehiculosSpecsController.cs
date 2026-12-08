@@ -1,11 +1,13 @@
 ﻿using System.Data.Entity.Infrastructure;
 using System.Web.Mvc;
 using FormulaTickets.DataAccess;
+using FormulaTickets.MVC.Seguridad;
 using FormulaTickets.Repositories;
 
 namespace FormulaTickets.MVC.Controllers
 {
     /// <summary>Catálogo de marcas/modelos/años y sus especificaciones requeridas.</summary>
+    [Autorizar(RolUsuario.Personal)]
     public class VehiculosSpecsController : BaseController
     {
         private const string CamposEditables =
@@ -80,6 +82,7 @@ namespace FormulaTickets.MVC.Controllers
             return RedirectToAction("Details", new { id = specs.id });
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult Delete(int? id)
         {
             if (id == null) return IdInvalido();
@@ -90,6 +93,7 @@ namespace FormulaTickets.MVC.Controllers
             return View(specs);
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)

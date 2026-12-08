@@ -6,7 +6,12 @@ namespace FormulaTickets.Business
 {
     public interface ITicketService
     {
-        ResultadoOperacion CrearTicket(int idVehiculo, string descripcionInicial);
+        ResultadoOperacion CrearTicket(int idVehiculo, string descripcionInicial, int? idMecanico,
+                                       DateTime? fechaPrevista, string anotaciones);
+
+        /// <summary>Cambia mecánico asignado, fecha prevista y anotaciones (queda en la bitácora).</summary>
+        ResultadoOperacion ActualizarDatos(int idTicket, int? idMecanico, DateTime? fechaPrevista, string anotaciones);
+
         ResultadoOperacion CambiarEstado(int idTicket, string nuevoEstado, string comentario);
         ResultadoOperacion AgregarActualizacion(int idTicket, string titulo, string descripcion);
         ResultadoOperacion AgregarRepuesto(int idTicket, int idInventario, int cantidad);
@@ -31,18 +36,28 @@ namespace FormulaTickets.Business
             _uow = uow;
         }
 
-        public ResultadoOperacion CrearTicket(int idVehiculo, string descripcionInicial)
+        public ResultadoOperacion CrearTicket(int idVehiculo, string descripcionInicial, int? idMecanico,
+                                              DateTime? fechaPrevista, string anotaciones)
         {
             if (_uow.Vehiculos.GetById(idVehiculo) == null)
                 return ResultadoOperacion.Error("El vehículo seleccionado no existe.");
 
+            var error = ValidarMecanico(idMecanico);
+            if (error != null) return ResultadoOperacion.Error(error);
+
             var ahora = DateTime.Now;
+
+            if (fechaPrevista.HasValue && fechaPrevista.Value.Date < ahora.Date)
+                return ResultadoOperacion.Error("La fecha prevista no puede ser anterior a hoy.");
 
             var ticket = new Ticket
             {
                 id_vehiculo = idVehiculo,
                 estado = EstadoTicket.EnRevision,
-                fecha_creacion = ahora
+                fecha_creacion = ahora,
+                id_mecanico = idMecanico,
+                fecha_prevista = fechaPrevista.HasValue ? fechaPrevista.Value.Date : (DateTime?)null,
+                anotaciones = string.IsNullOrWhiteSpace(anotaciones) ? null : anotaciones.Trim()
             };
 
             _uow.Tickets.Add(ticket);
@@ -61,6 +76,60 @@ namespace FormulaTickets.Business
             return ResultadoOperacion.Exito("Ticket creado correctamente.", null, ticket.id);
         }
 
+        public ResultadoOperacion ActualizarDatos(int idTicket, int? idMecanico, DateTime? fechaPrevista, string anotaciones)
+        {
+            var ticket = _uow.Tickets.GetById(idTicket);
+            if (ticket == null)
+                return ResultadoOperacion.Error("El ticket no existe.");
+
+            var error = ValidarMecanico(idMecanico);
+            if (error != null) return ResultadoOperacion.Error(error);
+
+            DateTime? fecha = fechaPrevista.HasValue ? fechaPrevista.Value.Date : (DateTime?)null;
+            string notas = string.IsNullOrWhiteSpace(anotaciones) ? null : anotaciones.Trim();
+
+            var cambios = new System.Collections.Generic.List<string>();
+
+            if (ticket.id_mecanico != idMecanico)
+            {
+                string nombre = idMecanico.HasValue ? _uow.Usuarios.GetById(idMecanico.Value).nombre : "(sin asignar)";
+                cambios.Add("Mecánico asignado: " + nombre);
+            }
+
+            if (ticket.fecha_prevista != fecha)
+                cambios.Add("Fecha prevista: " + (fecha.HasValue ? fecha.Value.ToString("dd/MM/yyyy") : "(sin fecha)"));
+
+            if ((ticket.anotaciones ?? "") != (notas ?? ""))
+                cambios.Add("Anotaciones actualizadas");
+
+            if (cambios.Count == 0)
+                return ResultadoOperacion.Exito("No hubo cambios.");
+
+            ticket.id_mecanico = idMecanico;
+            ticket.fecha_prevista = fecha;
+            ticket.anotaciones = notas;
+
+            _uow.Updates.Add(new Updates
+            {
+                id_ticket = idTicket,
+                fecha = DateTime.Now,
+                titulo = "Datos del ticket actualizados",
+                descripcion = string.Join(Environment.NewLine, cambios)
+            });
+
+            _uow.Complete();
+            return ResultadoOperacion.Exito("Ticket actualizado.");
+        }
+
+        private string ValidarMecanico(int? idMecanico)
+        {
+            if (!idMecanico.HasValue) return null;
+            var m = _uow.Usuarios.GetById(idMecanico.Value);
+            if (m == null || (m.rol != RolUsuario.Mecanico && m.rol != RolUsuario.Administrador))
+                return "El mecánico seleccionado no es válido.";
+            return null;
+        }
+
         public ResultadoOperacion CambiarEstado(int idTicket, string nuevoEstado, string comentario)
         {
             if (!EstadoTicket.EsValido(nuevoEstado))
@@ -76,7 +145,7 @@ namespace FormulaTickets.Business
             string anterior = ticket.estado;
             ticket.estado = nuevoEstado;
 
-            string descripcion = anterior + " → " + nuevoEstado;
+            string descripcion = anterior + " -> " + nuevoEstado;
             if (!string.IsNullOrWhiteSpace(comentario))
                 descripcion += Environment.NewLine + comentario.Trim();
 

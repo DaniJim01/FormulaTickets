@@ -1,0 +1,66 @@
+﻿@model IEnumerable<Ticket>
+@{
+    ViewBag.Title = "Tickets";
+    var conteos = (IDictionary<string, int>)ViewBag.Conteos;
+    string actual = ViewBag.EstadoActual;
+    bool mios = ViewBag.Mios;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Tickets</h1>
+    @Html.ActionLink("+ Nuevo ticket", "Create", null, new { @class = "btn btn-primary" })
+</div>
+
+<ul class="nav nav-pills mb-3 flex-wrap">
+    <li class="nav-item">
+        <a class="nav-link @(string.IsNullOrEmpty(actual) ? "active" : "")" href="@Url.Action("Index", new { q = ViewBag.Busqueda, mios })">Todos (@conteos.Values.Sum())</a>
+    </li>
+    @foreach (var e in EstadoTicket.Todos)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(actual == e ? "active" : "")" href="@Url.Action("Index", new { estado = e, q = ViewBag.Busqueda, mios })">
+                @e (@(conteos.ContainsKey(e) ? conteos[e] : 0))
+            </a>
+        </li>
+    }
+</ul>
+
+@using (Html.BeginForm("Index", "Tickets", FormMethod.Get, new { @class = "row g-2 mb-3" }))
+{
+    <input type="hidden" name="estado" value="@actual" />
+    <div class="col-md-5"><input type="search" name="q" value="@ViewBag.Busqueda" class="form-control" placeholder="Número de ticket, placa o cliente" /></div>
+    <div class="col-md-3 d-flex align-items-center">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="mios" value="true" id="mios" @(mios ? "checked" : "") />
+            <label class="form-check-label" for="mios">Solo asignados a mí</label>
+        </div>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Buscar</button></div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Ingreso</th><th>Vehículo</th><th>Cliente</th><th>Estado</th><th>Mecánico</th><th>Fecha prevista</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    bool atrasado = t.estado != EstadoTicket.Terminado && t.fecha_prevista.HasValue && t.fecha_prevista.Value.Date < DateTime.Today;
+                    <tr>
+                        <td>@t.id</td>
+                        <td>@Ui.Fecha(t.fecha_creacion)</td>
+                        <td>@Ui.Vehiculo(t.Vehiculo)</td>
+                        <td>@t.Vehiculo.Cliente.nombre</td>
+                        <td>@Html.Partial("_EstadoBadge", t.estado)</td>
+                        <td>@(t.Usuario == null ? "—" : t.Usuario.nombre)</td>
+                        <td class="@(atrasado ? "text-danger fw-bold" : "")">@Ui.Fecha(t.fecha_prevista)</td>
+                        <td class="text-end">@Html.ActionLink("Abrir", "Details", new { id = t.id }, new { @class = "btn btn-sm btn-outline-primary" })</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-muted">No hay tickets con esos filtros.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

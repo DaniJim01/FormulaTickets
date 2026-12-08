@@ -1,0 +1,24 @@
+﻿@model Direccion
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+@Html.HiddenFor(m => m.id_cliente)
+<div class="row">
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.provincia, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.provincia, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.provincia)
+    </div>
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.ciudad, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.ciudad, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.ciudad)
+    </div>
+</div>
+<div class="mb-3">
+    @Html.LabelFor(m => m.calle, new { @class = "form-label" })
+    @Html.TextAreaFor(m => m.calle, 3, 60, new { @class = "form-control" })
+</div>
+<div class="mb-3" style="max-width:200px">
+    @Html.LabelFor(m => m.zip, new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.zip, new { @class = "form-control" })
+    @Html.ValidationMessageFor(m => m.zip)
+</div>

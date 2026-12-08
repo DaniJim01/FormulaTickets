@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Inventario>
+@{
+    ViewBag.Title = "Inventario";
+    bool admin = Sesion.Actual.EsAdministrador;
+    int umbral = ViewBag.UmbralStockBajo;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Inventario</h1>
+    @if (admin)
+    {
+        @Html.ActionLink("+ Nuevo producto", "Create", null, new { @class = "btn btn-primary" })
+    }
+</div>
+@if (!admin)
+{
+    <p class="text-muted">Consulta de existencias. Solo el administrador puede modificar el inventario.</p>
+}
+@using (Html.BeginForm("Index", "Inventario", FormMethod.Get, new { @class = "row g-2 mb-3" }))
+{
+    <div class="col-md-4"><input type="search" name="q" value="@ViewBag.Busqueda" class="form-control" placeholder="Producto o especificación" /></div>
+    <div class="col-md-3">@Html.DropDownList("categoria", (SelectList)ViewBag.Categorias, "Todas las categorías", new { @class = "form-select" })</div>
+    <div class="col-md-3 d-flex align-items-center">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="stockBajo" value="true" id="stockBajo" @(ViewBag.StockBajo ? "checked" : "") />
+            <label class="form-check-label" for="stockBajo">Solo stock bajo (≤ @umbral)</label>
+        </div>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Filtrar</button></div>
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Especificación</th><th class="text-end">Precio</th><th class="text-end">Stock</th>@if (admin) {<th>Ajustar stock</th><th></th>}</tr></thead>
+            <tbody>
+                @foreach (var i in Model)
+                {
+                    int stock = i.stock ?? 0;
+                    <tr>
+                        <td>@Html.ActionLink(i.nombre_producto, "Details", new { id = i.id })</td>
+                        <td>@i.categoria</td>
+                        <td>@i.especificacion_tecnica</td>
+                        <td class="text-end">@Ui.Dinero(i.precio)</td>
+                        <td class="text-end"><span class="badge @(stock == 0 ? "bg-danger" : stock <= umbral ? "bg-warning text-dark" : "bg-success")">@stock</span></td>
+                        @if (admin)
+                        {
+                            <td>
+                                @using (Html.BeginForm("AjustarStock", "Inventario", FormMethod.Post, new { @class = "d-flex gap-1" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@i.id" />
+                                    <input type="number" name="delta" class="form-control form-control-sm" style="width:90px" placeholder="+/-" required />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">OK</button>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @Html.ActionLink("Editar", "Edit", new { id = i.id }, new { @class = "btn btn-sm btn-outline-primary" })
+                                @Html.ActionLink("Eliminar", "Delete", new { id = i.id }, new { @class = "btn btn-sm btn-outline-danger" })
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-muted">No hay productos con esos filtros.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

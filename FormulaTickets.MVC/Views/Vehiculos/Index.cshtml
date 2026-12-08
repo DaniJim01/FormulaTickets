@@ -1,0 +1,38 @@
+﻿@model IEnumerable<Vehiculo>
+@{
+    ViewBag.Title = "Vehículos";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Vehículos</h1>
+    @Html.ActionLink("+ Registrar vehículo", "Create", null, new { @class = "btn btn-primary" })
+</div>
+@using (Html.BeginForm("Index", "Vehiculos", FormMethod.Get, new { @class = "row g-2 mb-3" }))
+{
+    <div class="col-md-6"><input type="search" name="q" value="@ViewBag.Busqueda" class="form-control" placeholder="Placa, marca, modelo o cliente" /></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Buscar</button></div>
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Placa</th><th>Marca</th><th>Modelo</th><th>Año</th><th class="text-end">Kilometraje</th><th>Cliente</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td>@Html.ActionLink(v.placa, "Details", new { id = v.id })</td>
+                        <td>@v.VehiculoSpecs.marca</td>
+                        <td>@v.VehiculoSpecs.modelo</td>
+                        <td>@v.VehiculoSpecs.anio</td>
+                        <td class="text-end">@((v.kilometraje ?? 0).ToString("N0"))</td>
+                        <td>@Html.ActionLink(v.Cliente.nombre, "Details", "Clientes", new { id = v.id_cliente }, null)</td>
+                        <td class="text-end">@Html.ActionLink("Nuevo ticket", "Create", "Tickets", new { idVehiculo = v.id }, new { @class = "btn btn-sm btn-outline-primary" })</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-muted">No se encontraron vehículos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

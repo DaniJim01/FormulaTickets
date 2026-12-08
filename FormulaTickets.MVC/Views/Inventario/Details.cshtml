@@ -1,0 +1,24 @@
+﻿@model Inventario
+@{
+    ViewBag.Title = Model.nombre_producto;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">@Model.nombre_producto</h1>
+    <div>
+        @Html.ActionLink("← Inventario", "Index", null, new { @class = "btn btn-outline-secondary" })
+        @if (Sesion.Actual.EsAdministrador)
+        {
+            @Html.ActionLink("Editar", "Edit", new { id = Model.id }, new { @class = "btn btn-outline-primary" })
+        }
+    </div>
+</div>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-5">Categoría</dt><dd class="col-sm-7">@Model.categoria</dd>
+            <dt class="col-sm-5">Especificación técnica</dt><dd class="col-sm-7">@(Model.especificacion_tecnica ?? "—")</dd>
+            <dt class="col-sm-5">Precio</dt><dd class="col-sm-7">@Ui.Dinero(Model.precio)</dd>
+            <dt class="col-sm-5">Stock</dt><dd class="col-sm-7">@(Model.stock ?? 0)</dd>
+        </dl>
+    </div>
+</div>

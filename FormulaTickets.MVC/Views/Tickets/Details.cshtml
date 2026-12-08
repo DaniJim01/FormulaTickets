@@ -1,0 +1,193 @@
+﻿@model TicketDetailsViewModel
+@{
+    var t = Model.Ticket;
+    var specs = t.Vehiculo.VehiculoSpecs;
+    ViewBag.Title = "Ticket #" + t.id;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Ticket #@t.id @Html.Partial("_EstadoBadge", t.estado)</h1>
+    <div>
+        @Html.ActionLink("← Tickets", "Index", null, new { @class = "btn btn-outline-secondary" })
+        @if (Sesion.Actual.EsAdministrador)
+        {
+            @Html.ActionLink("Eliminar", "Delete", new { id = t.id }, new { @class = "btn btn-outline-danger" })
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        @* ---- Datos generales ---- *@
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Vehículo</dt>
+                    <dd class="col-sm-9">@Html.ActionLink(Ui.Vehiculo(t.Vehiculo), "Details", "Vehiculos", new { id = t.Vehiculo.id }, null) · @(t.Vehiculo.kilometraje ?? 0) km</dd>
+                    <dt class="col-sm-3">Cliente</dt>
+                    <dd class="col-sm-9">
+                        @Html.ActionLink(t.Vehiculo.Cliente.nombre, "Details", "Clientes", new { id = t.Vehiculo.Cliente.id }, null)
+                        @if (!string.IsNullOrEmpty(t.Vehiculo.Cliente.telefono_1)) { <span class="text-muted">· @t.Vehiculo.Cliente.telefono_1</span> }
+                    </dd>
+                    <dt class="col-sm-3">Ingreso</dt><dd class="col-sm-9">@Ui.FechaHora(t.fecha_creacion)</dd>
+                    <dt class="col-sm-3">Mecánico</dt><dd class="col-sm-9">@(t.Usuario == null ? "Sin asignar" : t.Usuario.nombre)</dd>
+                    <dt class="col-sm-3">Fecha prevista</dt><dd class="col-sm-9">@Ui.Fecha(t.fecha_prevista)</dd>
+                    <dt class="col-sm-3">Anotaciones</dt><dd class="col-sm-9 texto-multilinea">@(string.IsNullOrWhiteSpace(t.anotaciones) ? "—" : t.anotaciones)</dd>
+                </dl>
+            </div>
+        </div>
+
+        @* ---- Repuestos ---- *@
+        <div class="card mb-3">
+            <div class="card-header"><strong>Repuestos del ticket</strong></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Producto</th><th>Categoría</th><th class="text-end">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var d in Model.Repuestos)
+                        {
+                            <tr>
+                                <td>@d.Inventario.nombre_producto <span class="text-muted small">@d.Inventario.especificacion_tecnica</span></td>
+                                <td>@d.Inventario.categoria</td>
+                                <td class="text-end">@d.cantidad</td>
+                                <td class="text-end">@Ui.Dinero(d.Inventario.precio)</td>
+                                <td class="text-end">@Ui.Dinero(d.cantidad * d.Inventario.precio)</td>
+                                <td class="text-end">
+                                    @if (!Model.EstaTerminado)
+                                    {
+                                        using (Html.BeginForm("QuitarRepuesto", "Tickets", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="idDetalle" value="@d.id" />
+                                            <input type="hidden" name="id_ticket" value="@t.id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Quitar este repuesto? Se devolverá al inventario.');">Quitar</button>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Repuestos.Any())
+                        {
+                            <tr><td colspan="6" class="text-muted">Sin repuestos.</td></tr>
+                        }
+                    </tbody>
+                    <tfoot><tr><th colspan="4" class="text-end">Total</th><th class="text-end">@Ui.Dinero(Model.TotalRepuestos)</th><th></th></tr></tfoot>
+                </table>
+            </div>
+            @if (!Model.EstaTerminado)
+            {
+                <div class="card-body border-top">
+                    @using (Html.BeginForm("AgregarRepuesto", "Tickets", FormMethod.Post, new { @class = "row g-2 align-items-end" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id_ticket" value="@t.id" />
+                        <div class="col-md-8">
+                            <label class="form-label" for="id_inventario">Agregar producto</label>
+                            @Html.DropDownList("id_inventario", Model.Productos, "— Seleccione —", new { @class = "form-select", required = "required" })
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="cantidad">Cantidad</label>
+                            <input type="number" class="form-control" id="cantidad" name="cantidad" value="1" min="1" max="1000" required />
+                        </div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Agregar</button></div>
+                    }
+                </div>
+            }
+        </div>
+
+        @* ---- Bitácora ---- *@
+        <div class="card mb-3">
+            <div class="card-header"><strong>Bitácora</strong></div>
+            <div class="card-body">
+                @using (Html.BeginForm("AgregarActualizacion", "Tickets", FormMethod.Post, new { @class = "mb-4" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id_ticket" value="@t.id" />
+                    <div class="mb-2"><input type="text" name="titulo" class="form-control" maxlength="100" placeholder="Título (ej: Diagnóstico)" required /></div>
+                    <div class="mb-2"><textarea name="descripcion" class="form-control" rows="3" placeholder="Descripción del avance" required></textarea></div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Registrar avance</button>
+                }
+                <div class="bitacora">
+                    @foreach (var u in Model.Updates)
+                    {
+                        <div class="entrada">
+                            <div class="small text-muted">@Ui.FechaHora(u.fecha)</div>
+                            <div class="fw-semibold">@u.titulo</div>
+                            <div class="texto-multilinea">@u.descripcion</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        @* ---- Estado ---- *@
+        <div class="card mb-3">
+            <div class="card-header"><strong>Cambiar estado</strong></div>
+            <div class="card-body">
+                @using (Html.BeginForm("CambiarEstado", "Tickets", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id_ticket" value="@t.id" />
+                    <div class="mb-2">@Html.DropDownList("nuevoEstado", Model.Estados, new { @class = "form-select" })</div>
+                    <div class="mb-2"><textarea name="comentario" class="form-control" rows="2" maxlength="1000" placeholder="Comentario (opcional)"></textarea></div>
+                    <button type="submit" class="btn btn-primary w-100">Actualizar estado</button>
+                }
+            </div>
+        </div>
+
+        @* ---- Asignación, fecha prevista y anotaciones ---- *@
+        <div class="card mb-3">
+            <div class="card-header"><strong>Asignación y anotaciones</strong></div>
+            <div class="card-body">
+                @using (Html.BeginForm("EditarDatos", "Tickets", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id_ticket" value="@t.id" />
+                    <div class="mb-2">
+                        <label class="form-label" for="id_mecanico">Mecánico asignado</label>
+                        @Html.DropDownList("id_mecanico", Model.Mecanicos, "— Sin asignar —", new { @class = "form-select" })
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="fecha_prevista">Fecha prevista de finalización</label>
+                        <input type="date" class="form-control" id="fecha_prevista" name="fecha_prevista" value="@Ui.FechaInput(t.fecha_prevista)" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="anotaciones">Anotaciones</label>
+                        <textarea class="form-control" id="anotaciones" name="anotaciones" rows="4">@t.anotaciones</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">Guardar</button>
+                }
+            </div>
+        </div>
+
+        @* ---- Lo que requiere el vehículo ---- *@
+        <div class="card mb-3">
+            <div class="card-header"><strong>Lo que requiere este vehículo</strong></div>
+            <div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-6">Aceite</dt><dd class="col-6">@(specs.viscosidad_aceite_requerida ?? "—")</dd>
+                    <dt class="col-6">Filtro</dt><dd class="col-6">@(specs.tipo_filtro_requerido ?? "—")</dd>
+                    <dt class="col-6">Llanta</dt><dd class="col-6">@(specs.medida_llanta_requerida ?? "—")</dd>
+                    <dt class="col-6">Aro</dt><dd class="col-6">@(specs.medida_aro_requerida ?? "—")</dd>
+                    <dt class="col-6">Caliper</dt><dd class="col-6">@(specs.modelo_caliper_requerido ?? "—")</dd>
+                    <dt class="col-6">Pastillas</dt><dd class="col-6">@(specs.modelo_pastilla_requerido ?? "—")</dd>
+                </dl>
+            </div>
+            <div class="card-header border-top"><strong>Compatibles en inventario</strong></div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var i in Model.Compatibles)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@i.nombre_producto <span class="text-muted">(@i.categoria · @i.especificacion_tecnica)</span></span>
+                        <span class="badge bg-light text-dark">stock @(i.stock ?? 0)</span>
+                    </li>
+                }
+                @if (!Model.Compatibles.Any())
+                {
+                    <li class="list-group-item text-muted">No hay productos compatibles con stock.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

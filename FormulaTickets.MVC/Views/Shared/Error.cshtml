@@ -1,13 +1,11 @@
-﻿<!DOCTYPE html>
-<html>
-<head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
-</head>
-<body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>An error occurred while processing your request.</h2>
-    </hgroup>
-</body>
-</html>
+﻿@model System.Web.Mvc.HandleErrorInfo
+@{
+    ViewBag.Title = "Error";
+}
+<div class="card">
+    <div class="card-body">
+        <h1 class="h3 text-danger">Ocurrió un error</h1>
+        <p>No se pudo completar la solicitud. Intente de nuevo; si el problema continúa, avise al administrador.</p>
+        <a class="btn btn-primary" href="@Url.Action("Index", "Home")">Volver al inicio</a>
+    </div>
+</div>

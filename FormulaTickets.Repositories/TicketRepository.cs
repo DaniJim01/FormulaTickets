@@ -12,7 +12,10 @@ namespace FormulaTickets.Repositories
         /// Lista tickets con Vehículo, Cliente y Specs. Filtra por estado y por texto
         /// (número de ticket, placa o nombre del cliente). Más recientes primero.
         /// </summary>
-        IEnumerable<Ticket> Buscar(string estado, string termino);
+        IEnumerable<Ticket> Buscar(string estado, string termino, int? idMecanico = null);
+
+        /// <summary>Historial de tickets de todos los vehículos de un cliente. Más recientes primero.</summary>
+        IEnumerable<Ticket> GetByCliente(int idCliente);
 
         /// <summary>Ticket completo (vehículo, cliente, specs, updates, repuestos con inventario). Sin tracking.</summary>
         Ticket GetDetalle(int id);
@@ -30,12 +33,19 @@ namespace FormulaTickets.Repositories
     {
         public TicketRepository(FormulaTicketsDBEntities context) : base(context) { }
 
-        public IEnumerable<Ticket> Buscar(string estado, string termino)
+        public IEnumerable<Ticket> Buscar(string estado, string termino, int? idMecanico = null)
         {
             var query = DbSet.AsNoTracking()
                 .Include(t => t.Vehiculo.Cliente)
                 .Include(t => t.Vehiculo.VehiculoSpecs)
+                .Include(t => t.Usuario)
                 .AsQueryable();
+
+            if (idMecanico.HasValue)
+            {
+                int idM = idMecanico.Value;
+                query = query.Where(t => t.id_mecanico == idM);
+            }
 
             if (!string.IsNullOrWhiteSpace(estado))
                 query = query.Where(t => t.estado == estado);
@@ -59,9 +69,21 @@ namespace FormulaTickets.Repositories
             return DbSet.AsNoTracking()
                 .Include(t => t.Vehiculo.Cliente)
                 .Include(t => t.Vehiculo.VehiculoSpecs)
+                .Include(t => t.Usuario)
                 .Include(t => t.Updates)
                 .Include(t => t.Detalle_Ticket.Select(d => d.Inventario))
                 .FirstOrDefault(t => t.id == id);
+        }
+
+        public IEnumerable<Ticket> GetByCliente(int idCliente)
+        {
+            return DbSet.AsNoTracking()
+                .Include(t => t.Vehiculo.VehiculoSpecs)
+                .Include(t => t.Usuario)
+                .Where(t => t.Vehiculo.id_cliente == idCliente)
+                .OrderByDescending(t => t.fecha_creacion)
+                .ThenByDescending(t => t.id)
+                .ToList();
         }
 
         public IEnumerable<Ticket> GetByVehiculo(int idVehiculo)

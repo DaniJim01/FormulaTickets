@@ -1,20 +1,403 @@
-﻿/* Set padding to keep content from hitting the edges */
+﻿@charset "utf-8";
+/* ---- FormulaTickets: tema racing (negro con subtonos rojos) ---- */
+:root {
+    --ft-fondo: #0a0a0c;
+    --ft-panel: #141417;
+    --ft-panel-2: #1c1c21;
+    --ft-borde: #2c2c33;
+    --ft-texto: #e9e9ec;
+    --ft-suave: #9a9aa5;
+    --ft-rojo: #e10600;
+    --ft-rojo-claro: #ff3b30;
+    --ft-rojo-oscuro: #8f0400;
+    --ft-titulos: Bahnschrift, "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+    --bs-body-color: var(--ft-texto);
+    --bs-body-bg: var(--ft-fondo);
+    --bs-border-color: var(--ft-borde);
+    --bs-link-color: #ff5a52;
+    --bs-link-hover-color: #ff8a84;
+    color-scheme: dark;
+}
+
+body {
+    min-height: 100vh;
+    color: var(--ft-texto);
+    background:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(225, 6, 0, .16), transparent 70%),
+        var(--ft-fondo);
+    background-attachment: fixed;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--ft-titulos);
+    letter-spacing: .02em;
+}
+
+h1, .h3 {
+    text-transform: uppercase;
+    font-style: italic;
+    font-weight: 700;
+}
+
+h1::after {
+    content: "";
+    display: block;
+    width: 72px;
+    height: 4px;
+    margin-top: .4rem;
+    background: linear-gradient(90deg, var(--ft-rojo) 70%, transparent 70%, transparent 78%, var(--ft-rojo) 78%);
+    transform: skewX(-30deg);
+}
+
 .body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
+    margin-top: 1.5rem;
+    padding-bottom: 2rem;
 }
 
-/* Override the default bootstrap behavior where horizontal description lists 
-   will truncate terms that are too long to fit in the left column 
-*/
-.dl-horizontal dt {
-    white-space: normal;
+/* ---- Barra superior ---- */
+.navbar-racing {
+    background: linear-gradient(180deg, #17171a, #0c0c0e);
+    border-bottom: 3px solid var(--ft-rojo);
+    box-shadow: 0 6px 24px rgba(225, 6, 0, .18);
 }
 
-/* Set width on the form input elements since they're 100% wide by default */
-input,
-select,
-textarea {
-    max-width: 280px;
+/* Franja de bandera a cuadros */
+.navbar-racing::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 3px;
+    height: 6px;
+    background: repeating-conic-gradient(#e9e9ec 0 25%, #0a0a0c 0 50%) 0 0 / 6px 6px;
+    opacity: .22;
+    pointer-events: none;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: var(--ft-titulos);
+    font-style: italic;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.navbar-brand .marca {
+    color: var(--ft-rojo-claro);
+    margin-right: .2em;
+}
+
+.navbar-racing .navbar-nav .nav-link {
+    font-family: var(--ft-titulos);
+    text-transform: uppercase;
+    font-size: .85rem;
+    letter-spacing: .04em;
+    color: #c9c9d0;
+    border-bottom: 2px solid transparent;
+}
+
+.navbar-racing .navbar-nav .nav-link:hover,
+.navbar-racing .navbar-nav .nav-link:focus {
+    color: #fff;
+}
+
+.navbar-racing .navbar-nav .nav-link.active {
+    color: #fff;
+    border-bottom-color: var(--ft-rojo);
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-brand .marca-texto {
+        display: none;
+    }
+}
+
+/* ---- Tarjetas ---- */
+.card {
+    --bs-card-color: var(--ft-texto);
+    --bs-card-bg: var(--ft-panel);
+    --bs-card-border-color: var(--ft-borde);
+    --bs-card-cap-bg: var(--ft-panel-2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+.card-header {
+    border-left: 3px solid var(--ft-rojo);
+    font-family: var(--ft-titulos);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.card-stat {
+    border-top: 3px solid var(--ft-rojo);
+    transition: transform .15s, box-shadow .15s;
+}
+
+a:hover > .card-stat {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(225, 6, 0, .3);
+}
+
+.card-stat .numero {
+    font-family: var(--ft-titulos);
+    font-style: italic;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ---- Tablas y listas ---- */
+.table {
+    --bs-table-color: var(--ft-texto);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--ft-borde);
+    --bs-table-hover-color: #fff;
+    --bs-table-hover-bg: rgba(225, 6, 0, .12);
+    color: var(--ft-texto);
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.table > :not(:first-child) {
+    border-top-color: var(--ft-borde);
+}
+
+.table > thead th {
+    font-family: var(--ft-titulos);
+    font-size: .78rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ft-suave);
+    border-bottom: 2px solid var(--ft-rojo-oscuro);
+}
+
+.list-group {
+    --bs-list-group-color: var(--ft-texto);
+    --bs-list-group-bg: var(--ft-panel);
+    --bs-list-group-border-color: var(--ft-borde);
+}
+
+/* ---- Formularios ---- */
+.form-control,
+.form-select {
+    color: var(--ft-texto);
+    background-color: #0f0f12;
+    border-color: #3a3a43;
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: #fff;
+    background-color: #0f0f12;
+    border-color: var(--ft-rojo);
+    box-shadow: 0 0 0 .2rem rgba(225, 6, 0, .28);
+}
+
+.form-control::placeholder {
+    color: #6f6f7a;
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+    background-color: var(--ft-panel-2);
+}
+
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e9e9ec' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.form-check-input {
+    background-color: #0f0f12;
+    border-color: #55555f;
+}
+
+.form-check-input:checked {
+    background-color: var(--ft-rojo);
+    border-color: var(--ft-rojo);
+}
+
+.form-check-input:focus {
+    border-color: var(--ft-rojo);
+    box-shadow: 0 0 0 .2rem rgba(225, 6, 0, .28);
+}
+
+.form-text,
+.text-muted {
+    color: var(--ft-suave) !important;
+}
+
+/* ---- Botones ---- */
+.btn {
+    font-family: var(--ft-titulos);
+    letter-spacing: .03em;
+}
+
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--ft-rojo);
+    --bs-btn-border-color: var(--ft-rojo);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #ff1d14;
+    --bs-btn-hover-border-color: #ff1d14;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ft-rojo-oscuro);
+    --bs-btn-active-border-color: var(--ft-rojo-oscuro);
+    --bs-btn-disabled-bg: var(--ft-rojo-oscuro);
+    --bs-btn-disabled-border-color: var(--ft-rojo-oscuro);
+    text-transform: uppercase;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 0 16px rgba(225, 6, 0, .55);
+}
+
+.btn-outline-primary,
+.btn-outline-danger {
+    --bs-btn-color: #ff5a52;
+    --bs-btn-border-color: var(--ft-rojo);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ft-rojo);
+    --bs-btn-hover-border-color: var(--ft-rojo);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ft-rojo-oscuro);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #cfcfd6;
+    --bs-btn-border-color: #55555f;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #33333b;
+    --bs-btn-hover-border-color: #6b6b76;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #44444d;
+}
+
+.btn-link {
+    --bs-btn-color: #cfcfd6;
+    --bs-btn-hover-color: #fff;
+}
+
+/* ---- Menú desplegable, avisos y varios ---- */
+.dropdown-menu {
+    --bs-dropdown-color: var(--ft-texto);
+    --bs-dropdown-bg: var(--ft-panel-2);
+    --bs-dropdown-border-color: var(--ft-borde);
+    --bs-dropdown-link-color: var(--ft-texto);
+    --bs-dropdown-link-hover-color: #fff;
+    --bs-dropdown-link-hover-bg: rgba(225, 6, 0, .25);
+    --bs-dropdown-link-active-bg: var(--ft-rojo);
+    --bs-dropdown-divider-bg: var(--ft-borde);
+}
+
+.alert-success {
+    color: #8ce7b0;
+    background: #0f2419;
+    border-color: #1f5c39;
+}
+
+.alert-warning {
+    color: #ffd77a;
+    background: #2a2008;
+    border-color: #6b5214;
+}
+
+.alert-danger {
+    color: #ffaaa5;
+    background: #2b0d0c;
+    border-color: #7a1c18;
+}
+
+.alert-info {
+    color: #9bd8ff;
+    background: #0c1f2d;
+    border-color: #1d4a6b;
+}
+
+.alert .btn-close {
+    filter: invert(1) grayscale(1);
+}
+
+.badge.bg-light {
+    background-color: #33333b !important;
+    color: var(--ft-texto) !important;
+}
+
+hr {
+    color: var(--ft-borde);
+    opacity: 1;
+}
+
+/* ---- Bitácora ---- */
+.bitacora {
+    border-left: 3px solid var(--ft-borde);
+    padding-left: 1rem;
+}
+
+.bitacora .entrada {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.bitacora .entrada::before {
+    content: "";
+    position: absolute;
+    left: calc(-1rem - 7px);
+    top: .35rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ft-rojo);
+    box-shadow: 0 0 8px var(--ft-rojo);
+}
+
+.texto-multilinea {
+    white-space: pre-line;
+}
+
+/* ---- Validación ---- */
+.field-validation-error {
+    color: var(--ft-rojo-claro);
+    font-size: .875em;
+}
+
+.input-validation-error {
+    border-color: var(--ft-rojo-claro);
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+/* ---- Inicio de sesión ---- */
+.login-logo {
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.login-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 28px rgba(225, 6, 0, .35));
+}
+
+.login-card {
+    max-width: 420px;
+    margin: 1rem auto 2rem;
+    border-top: 3px solid var(--ft-rojo);
+}
+
+footer {
+    color: var(--ft-suave);
+    font-size: .875rem;
 }

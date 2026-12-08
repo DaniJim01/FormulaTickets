@@ -1,0 +1,75 @@
+﻿@model IList<Ticket>
+@{
+    ViewBag.Title = "Mis tickets";
+    var cliente = (Cliente)ViewBag.Cliente;
+    var activos = Model.Where(t => t.estado != EstadoTicket.Terminado).ToList();
+    var historial = Model.Where(t => t.estado == EstadoTicket.Terminado).ToList();
+}
+<h1 class="h3">Mis tickets</h1>
+<p class="text-muted">@cliente.nombre @(string.IsNullOrEmpty(cliente.cedula) ? "" : "· Cédula " + cliente.cedula)</p>
+
+<h2 class="h5 mt-4">En proceso</h2>
+@if (!activos.Any())
+{
+    <div class="card"><div class="card-body text-muted">No tiene vehículos en el taller en este momento.</div></div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var t in activos)
+        {
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h3 class="h6 mb-1">Ticket #@t.id</h3>
+                            @Html.Partial("_EstadoBadge", t.estado)
+                        </div>
+                        <div class="mb-2">@Ui.Vehiculo(t.Vehiculo)</div>
+                        <div class="small text-muted">Ingreso: @Ui.FechaHora(t.fecha_creacion)</div>
+                        <div class="small text-muted">Fecha prevista de entrega: <strong>@Ui.Fecha(t.fecha_prevista)</strong></div>
+                        <div class="small text-muted">Mecánico: @(t.Usuario == null ? "Por asignar" : t.Usuario.nombre)</div>
+                        @Html.ActionLink("Ver detalle", "Details", new { id = t.id }, new { @class = "btn btn-sm btn-primary mt-3" })
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<h2 class="h5 mt-4">Historial</h2>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Vehículo</th><th>Ingreso</th><th>Estado</th><th>Mecánico</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var t in historial)
+                {
+                    <tr>
+                        <td>@t.id</td>
+                        <td>@Ui.Vehiculo(t.Vehiculo)</td>
+                        <td>@Ui.Fecha(t.fecha_creacion)</td>
+                        <td>@Html.Partial("_EstadoBadge", t.estado)</td>
+                        <td>@(t.Usuario == null ? "—" : t.Usuario.nombre)</td>
+                        <td class="text-end">@Html.ActionLink("Ver", "Details", new { id = t.id }, new { @class = "btn btn-sm btn-outline-primary" })</td>
+                    </tr>
+                }
+                @if (!historial.Any())
+                {
+                    <tr><td colspan="6" class="text-muted">Aún no hay trabajos terminados.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (cliente.Vehiculo.Any())
+{
+    <h2 class="h5 mt-4">Mis vehículos</h2>
+    <ul class="list-group">
+        @foreach (var v in cliente.Vehiculo)
+        {
+            <li class="list-group-item">@Ui.Vehiculo(v) · @(v.kilometraje ?? 0) km</li>
+        }
+    </ul>
+}

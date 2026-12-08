@@ -1,0 +1,53 @@
+﻿@model TicketCreateViewModel
+@{
+    ViewBag.Title = "Nuevo ticket";
+}
+<h1 class="h3 mb-3">Nuevo ticket</h1>
+<div class="card" style="max-width:760px">
+    <div class="card-body">
+        @if (!Model.Vehiculos.Any())
+        {
+            <div class="alert alert-info">
+                No hay vehículos registrados. @Html.ActionLink("Registre un vehículo", "Create", "Vehiculos") primero.
+            </div>
+        }
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.id_vehiculo, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.id_vehiculo, Model.Vehiculos, "— Seleccione el vehículo —", new { @class = "form-select" })
+                @Html.ValidationMessageFor(m => m.id_vehiculo)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.descripcion, new { @class = "form-label" })
+                @Html.TextAreaFor(m => m.descripcion, 4, 60, new { @class = "form-control", placeholder = "Ej: ruido en frenos delanteros, cambio de aceite..." })
+                @Html.ValidationMessageFor(m => m.descripcion)
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    @Html.LabelFor(m => m.id_mecanico, new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.id_mecanico, Model.Mecanicos, "— Sin asignar —", new { @class = "form-select" })
+                </div>
+                <div class="col-md-6 mb-3">
+                    @Html.LabelFor(m => m.fecha_prevista, new { @class = "form-label" })
+                    <input type="date" class="form-control" id="fecha_prevista" name="fecha_prevista"
+                           value="@Ui.FechaInput(Model.fecha_prevista)" min="@Ui.FechaInput(DateTime.Today)" />
+                </div>
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.anotaciones, new { @class = "form-label" })
+                @Html.TextAreaFor(m => m.anotaciones, 3, 60, new { @class = "form-control" })
+                <div class="form-text">Notas visibles para el cliente en su portal.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Crear ticket</button>
+            @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-link" })
+        }
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

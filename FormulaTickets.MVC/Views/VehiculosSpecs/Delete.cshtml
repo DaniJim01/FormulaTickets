@@ -1,0 +1,23 @@
+﻿@model VehiculoSpecs
+@{
+    ViewBag.Title = "Eliminar modelo";
+}
+<h1 class="h3 mb-3">Eliminar modelo del catálogo</h1>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        <p>¿Eliminar <strong>@Model.marca @Model.modelo @Model.anio</strong>?</p>
+        @if (ViewBag.EnUso)
+        {
+            <div class="alert alert-danger">No se puede eliminar: hay vehículos registrados con este modelo.</div>
+        }
+        else
+        {
+            using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+            }
+        }
+        @Html.ActionLink("Cancelar", "Details", new { id = Model.id }, new { @class = "btn btn-link px-0 mt-2" })
+    </div>
+</div>

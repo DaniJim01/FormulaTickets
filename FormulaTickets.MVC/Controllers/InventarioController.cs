@@ -1,10 +1,12 @@
 ﻿using System.Linq;
 using System.Web.Mvc;
 using FormulaTickets.DataAccess;
+using FormulaTickets.MVC.Seguridad;
 using FormulaTickets.Repositories;
 
 namespace FormulaTickets.MVC.Controllers
 {
+    [Autorizar(RolUsuario.Personal)]
     public class InventarioController : BaseController
     {
         private const string CamposEditables = "nombre_producto,categoria,especificacion_tecnica,stock,precio";
@@ -34,12 +36,14 @@ namespace FormulaTickets.MVC.Controllers
             return View(producto);
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult Create()
         {
             CargarCategoriasSugeridas();
             return View(new Inventario { stock = 0 });
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create([Bind(Include = CamposEditables)] Inventario producto)
@@ -59,6 +63,7 @@ namespace FormulaTickets.MVC.Controllers
             return RedirectToAction("Index");
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult Edit(int? id)
         {
             if (id == null) return IdInvalido();
@@ -69,6 +74,7 @@ namespace FormulaTickets.MVC.Controllers
             return View(producto);
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit([Bind(Include = "id," + CamposEditables)] Inventario producto)
@@ -88,6 +94,7 @@ namespace FormulaTickets.MVC.Controllers
             return RedirectToAction("Index");
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult Delete(int? id)
         {
             if (id == null) return IdInvalido();
@@ -98,6 +105,7 @@ namespace FormulaTickets.MVC.Controllers
             return View(producto);
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
@@ -122,6 +130,7 @@ namespace FormulaTickets.MVC.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult AjustarStock(int id, int delta)
         {
             if (delta == 0)

@@ -1,0 +1,24 @@
+﻿@model NuevoUsuarioViewModel
+@{
+    ViewBag.Title = "Configuración inicial";
+}
+<div class="login-logo">
+    <img src="@Url.Content("~/Content/img/logo.png")" alt="Formula Tickets" width="900" height="560" />
+</div>
+<div class="card login-card" style="max-width:520px">
+    <div class="card-body p-4">
+        <h1 class="h4">Configuración inicial</h1>
+        <p class="text-muted">No hay usuarios registrados. Cree la cuenta del <strong>Administrador</strong> del taller.</p>
+
+        @using (Html.BeginForm("Setup", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+            @Html.Partial("_CamposNuevoUsuario", Model)
+            <button type="submit" class="btn btn-primary w-100">Crear administrador</button>
+        }
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

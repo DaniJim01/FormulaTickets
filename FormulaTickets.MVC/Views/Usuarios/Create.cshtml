@@ -1,0 +1,66 @@
+﻿@model UsuarioCrearViewModel
+@{
+    ViewBag.Title = "Nuevo usuario";
+}
+<h1 class="h3 mb-3">Nuevo usuario</h1>
+<div class="card" style="max-width:640px">
+    <div class="card-body">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.rol, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.rol, Model.Roles, new { @class = "form-select" })
+                <div class="form-text">
+                    <strong>Administrador:</strong> todo, incluidos usuarios, inventario y catálogo.
+                    <strong>Mecánico:</strong> clientes, vehículos y tickets.
+                    <strong>Cliente:</strong> solo ve el historial y estado de sus tickets.
+                </div>
+            </div>
+            <div class="mb-3" id="bloqueCliente">
+                @Html.LabelFor(m => m.id_cliente, new { @class = "form-label" })
+                @Html.DropDownListFor(m => m.id_cliente, Model.Clientes, "— Seleccione —", new { @class = "form-select" })
+            </div>
+
+            @Html.Partial("_CamposNuevoUsuario", Model)
+
+            <button type="submit" class="btn btn-primary">Crear</button>
+            @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-link" })
+        }
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.Partial("_RolCliente")
+    <script>
+        // Al elegir un cliente, copia su nombre y teléfono principal al nuevo usuario.
+        (function () {
+            var clientes = @Html.Raw(Json.Encode(Model.DatosClientes));
+            var rol = document.getElementById('rol');
+            var selector = document.getElementById('id_cliente');
+            var campos = [document.getElementById('nombre'), document.getElementById('telefono')];
+            var puestos = ['', ''];
+
+            function rellenar() {
+                var c = rol.value === '@RolUsuario.Cliente' ? clientes[selector.value] : null;
+                var valores = c ? [c.nombre || '', c.telefono || ''] : ['', ''];
+                campos.forEach(function (campo, i) {
+                    // No pisa lo que se haya escrito a mano.
+                    if (campo.value === '' || campo.value === puestos[i]) {
+                        campo.value = valores[i];
+                        puestos[i] = valores[i];
+                    }
+                });
+            }
+
+            // Si la página ya viene rellenada desde el servidor, se puede reemplazar al cambiar de cliente.
+            var inicial = clientes[selector.value];
+            if (inicial) puestos = [inicial.nombre || '', inicial.telefono || ''];
+
+            selector.addEventListener('change', rellenar);
+            rol.addEventListener('change', rellenar);
+        })();
+    </script>
+}

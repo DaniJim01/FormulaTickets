@@ -17,7 +17,37 @@ namespace FormulaTickets.MVC.Models
         [Display(Name = "Motivo de ingreso / problema reportado")]
         public string descripcion { get; set; }
 
+        [Display(Name = "Mecánico asignado")]
+        public int? id_mecanico { get; set; }
+
+        [DataType(DataType.Date)]
+        [Display(Name = "Fecha prevista de finalización")]
+        public System.DateTime? fecha_prevista { get; set; }
+
+        [StringLength(4000)]
+        [DataType(DataType.MultilineText)]
+        [Display(Name = "Anotaciones")]
+        public string anotaciones { get; set; }
+
         public IEnumerable<SelectListItem> Vehiculos { get; set; }
+        public IEnumerable<SelectListItem> Mecanicos { get; set; }
+    }
+
+    public class EditarTicketViewModel
+    {
+        public int id_ticket { get; set; }
+
+        [Display(Name = "Mecánico asignado")]
+        public int? id_mecanico { get; set; }
+
+        [DataType(DataType.Date)]
+        [Display(Name = "Fecha prevista de finalización")]
+        public System.DateTime? fecha_prevista { get; set; }
+
+        [StringLength(4000)]
+        [DataType(DataType.MultilineText)]
+        [Display(Name = "Anotaciones")]
+        public string anotaciones { get; set; }
     }
 
     public class CambiarEstadoViewModel
@@ -83,6 +113,8 @@ namespace FormulaTickets.MVC.Models
         public CambiarEstadoViewModel CambioEstado { get; set; }
         public NuevaActualizacionViewModel NuevaActualizacion { get; set; }
         public AgregarRepuestoViewModel NuevoRepuesto { get; set; }
+        public EditarTicketViewModel EditarDatos { get; set; }
+        public IEnumerable<SelectListItem> Mecanicos { get; set; }
 
         /// <summary>Total de repuestos (cantidad x precio actual del inventario).</summary>
         public decimal TotalRepuestos

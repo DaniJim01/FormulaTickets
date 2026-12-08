@@ -1,0 +1,10 @@
+﻿@{
+    ViewBag.Title = "Acceso denegado";
+}
+<div class="card">
+    <div class="card-body">
+        <h1 class="h3 text-danger">Acceso denegado</h1>
+        <p>Su rol (<strong>@RolUsuario.Nombre(Sesion.Actual == null ? "" : Sesion.Actual.Rol)</strong>) no tiene permiso para esta sección.</p>
+        <a class="btn btn-primary" href="@Url.Action("Index", "Home")">Volver al inicio</a>
+    </div>
+</div>

@@ -1,5 +1,5 @@
-﻿using System.Web;
-using System.Web.Mvc;
+﻿using System.Web.Mvc;
+using FormulaTickets.MVC.Seguridad;
 
 namespace FormulaTickets.MVC
 {
@@ -8,6 +8,9 @@ namespace FormulaTickets.MVC
         public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
             filters.Add(new HandleErrorAttribute());
+
+            // Todo requiere iniciar sesión, salvo las acciones marcadas con [AllowAnonymous].
+            filters.Add(new AutorizarAttribute());
         }
     }
 }

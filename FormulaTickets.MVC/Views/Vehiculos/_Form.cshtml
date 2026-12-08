@@ -1,0 +1,25 @@
+﻿@model Vehiculo
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+<div class="mb-3">
+    @Html.LabelFor(m => m.id_cliente, new { @class = "form-label" })
+    @Html.DropDownList("id_cliente", null, "— Seleccione el cliente —", new { @class = "form-select", required = "required" })
+    @Html.ValidationMessageFor(m => m.id_cliente)
+</div>
+<div class="mb-3">
+    @Html.LabelFor(m => m.id_vehiculospecs, new { @class = "form-label" })
+    @Html.DropDownList("id_vehiculospecs", null, "— Marca / modelo / año —", new { @class = "form-select", required = "required" })
+    @Html.ValidationMessageFor(m => m.id_vehiculospecs)
+    <div class="form-text">¿No aparece? @Html.ActionLink("Agregarlo al catálogo", "Create", "VehiculosSpecs", null, new { target = "_blank" })</div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.placa, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.placa, new { @class = "form-control text-uppercase" })
+        @Html.ValidationMessageFor(m => m.placa)
+    </div>
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.kilometraje, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.kilometraje, new { @class = "form-control", type = "number", min = "0" })
+        @Html.ValidationMessageFor(m => m.kilometraje)
+    </div>
+</div>

@@ -1,0 +1,67 @@
+﻿@model UsuarioEditarViewModel
+@{
+    ViewBag.Title = "Editar usuario";
+}
+<h1 class="h3 mb-3">Editar usuario</h1>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.id)
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.rol, new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.rol, Model.Roles, new { @class = "form-select" })
+                    </div>
+                    <div class="mb-3" id="bloqueCliente">
+                        @Html.LabelFor(m => m.id_cliente, new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.id_cliente, Model.Clientes, "— Seleccione —", new { @class = "form-select" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.nombre, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.nombre, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.nombre)
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.correo, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.correo, new { @class = "form-control", type = "email" })
+                        @Html.ValidationMessageFor(m => m.correo)
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.telefono, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.telefono, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.telefono)
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    @Html.ActionLink("Volver", "Index", null, new { @class = "btn btn-link" })
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><strong>Restablecer contraseña</strong></div>
+            <div class="card-body">
+                @using (Html.BeginForm("RestablecerPassword", "Usuarios", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.id" />
+                    <div class="mb-3">
+                        <label class="form-label" for="nueva">Nueva contraseña</label>
+                        <input type="password" class="form-control" id="nueva" name="nueva" minlength="6" required autocomplete="new-password" />
+                        <div class="form-text">Mínimo 6 caracteres. Comuníquesela al usuario.</div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-warning">Restablecer</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.Partial("_RolCliente")
+}

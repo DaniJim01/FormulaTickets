@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
+using FormulaTickets.MVC.Seguridad;
 
 namespace FormulaTickets.MVC
 {
@@ -16,6 +15,12 @@ namespace FormulaTickets.MVC
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+        }
+
+        /// <summary>Carga el usuario y su rol actual a partir de la cookie de sesión.</summary>
+        protected void Application_PostAuthenticateRequest(object sender, EventArgs e)
+        {
+            Sesion.CargarPrincipal(HttpContext.Current);
         }
     }
 }

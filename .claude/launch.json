@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "formulatickets-iisexpress",
+      "runtimeExecutable": "C:\\Program Files\\IIS Express\\iisexpress.exe",
+      "runtimeArgs": ["/path:C:\\Projects\\FormulaTickets\\FormulaTickets.MVC", "/port:5080", "/clr:v4.0"],
+      "port": 5080
+    }
+  ]
+}

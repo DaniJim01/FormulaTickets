@@ -1,6 +1,8 @@
 ﻿using System.Linq;
 using System.Net;
 using System.Web.Mvc;
+using FormulaTickets.Business;
+using FormulaTickets.MVC.Seguridad;
 using FormulaTickets.Repositories;
 
 namespace FormulaTickets.MVC.Controllers
@@ -21,9 +23,29 @@ namespace FormulaTickets.MVC.Controllers
             Uow = uow;
         }
 
+        /// <summary>Usuario que inició sesión (null si es anónimo).</summary>
+        protected UsuarioSesion UsuarioActual
+        {
+            get { return Sesion.Actual; }
+        }
+
         protected void Exito(string mensaje) { TempData["Exito"] = mensaje; }
         protected void Advertencia(string mensaje) { TempData["Advertencia"] = mensaje; }
         protected void MensajeError(string mensaje) { TempData["Error"] = mensaje; }
+
+        /// <summary>Traduce un ResultadoOperacion a los mensajes flash de la vista.</summary>
+        protected void Notificar(ResultadoOperacion r)
+        {
+            if (r.Ok)
+            {
+                Exito(r.Mensaje);
+                if (!string.IsNullOrEmpty(r.Advertencia)) Advertencia(r.Advertencia);
+            }
+            else
+            {
+                MensajeError(r.Mensaje);
+            }
+        }
 
         protected ActionResult IdInvalido()
         {

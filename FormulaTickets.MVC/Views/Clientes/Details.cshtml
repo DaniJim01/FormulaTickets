@@ -1,0 +1,111 @@
+﻿@model Cliente
+@{
+    ViewBag.Title = Model.nombre;
+    var usuarios = (IEnumerable<Usuario>)ViewBag.Usuarios;
+    var tickets = (IEnumerable<Ticket>)ViewBag.Tickets;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">@Model.nombre</h1>
+    <div>
+        @Html.ActionLink("← Clientes", "Index", null, new { @class = "btn btn-outline-secondary" })
+        @Html.ActionLink("Editar", "Edit", new { id = Model.id }, new { @class = "btn btn-outline-primary" })
+        @if (Sesion.Actual.EsAdministrador)
+        {
+            @Html.ActionLink("Eliminar", "Delete", new { id = Model.id }, new { @class = "btn btn-outline-danger" })
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header"><strong>Información</strong></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Cédula</dt><dd class="col-sm-8">@(Model.cedula ?? "—")</dd>
+                    <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@(Model.telefono_1 ?? "—")</dd>
+                    <dt class="col-sm-4">Teléfono 2</dt><dd class="col-sm-8">@(Model.telefono_2 ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Direcciones</strong>
+                @Html.ActionLink("+ Agregar", "Create", "Direcciones", new { idCliente = Model.id }, new { @class = "btn btn-sm btn-outline-primary" })
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var d in Model.Direccion)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@d.calle, @d.ciudad, @d.provincia @(string.IsNullOrEmpty(d.zip) ? "" : "(" + d.zip + ")")</span>
+                        <span class="text-nowrap">
+                            @Html.ActionLink("Editar", "Edit", "Direcciones", new { id = d.id }, new { @class = "btn btn-sm btn-link" })
+                            @Html.ActionLink("Quitar", "Delete", "Direcciones", new { id = d.id }, new { @class = "btn btn-sm btn-link text-danger" })
+                        </span>
+                    </li>
+                }
+                @if (!Model.Direccion.Any())
+                {
+                    <li class="list-group-item text-muted">Sin direcciones.</li>
+                }
+            </ul>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Acceso al portal</strong>
+                @Html.ActionLink("+ Crear acceso", "CrearAcceso", new { id = Model.id }, new { @class = "btn btn-sm btn-outline-primary" })
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var u in usuarios)
+                {
+                    <li class="list-group-item">@u.correo <span class="text-muted">(@u.nombre)</span></li>
+                }
+                @if (!usuarios.Any())
+                {
+                    <li class="list-group-item text-muted">El cliente aún no tiene usuario para ver sus tickets.</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Vehículos</strong>
+                @Html.ActionLink("+ Asignar vehículo", "Create", "Vehiculos", new { idCliente = Model.id }, new { @class = "btn btn-sm btn-outline-primary" })
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in Model.Vehiculo)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@Html.ActionLink(Ui.Vehiculo(v), "Details", "Vehiculos", new { id = v.id }, null) <span class="text-muted">· @(v.kilometraje ?? 0) km</span></span>
+                        @Html.ActionLink("Nuevo ticket", "Create", "Tickets", new { idVehiculo = v.id }, new { @class = "btn btn-sm btn-primary" })
+                    </li>
+                }
+                @if (!Model.Vehiculo.Any())
+                {
+                    <li class="list-group-item text-muted">Sin vehículos.</li>
+                }
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><strong>Historial de tickets</strong></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var t in tickets)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@Html.ActionLink("#" + t.id, "Details", "Tickets", new { id = t.id }, null) · @t.Vehiculo.placa · @Ui.Fecha(t.fecha_creacion)</span>
+                        @Html.Partial("_EstadoBadge", t.estado)
+                    </li>
+                }
+                @if (!tickets.Any())
+                {
+                    <li class="list-group-item text-muted">Sin tickets.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

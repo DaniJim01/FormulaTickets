@@ -2,10 +2,12 @@
 using System.Linq;
 using System.Web.Mvc;
 using FormulaTickets.DataAccess;
+using FormulaTickets.MVC.Seguridad;
 using FormulaTickets.Repositories;
 
 namespace FormulaTickets.MVC.Controllers
 {
+    [Autorizar(RolUsuario.Personal)]
     public class VehiculosController : BaseController
     {
         private const string CamposEditables = "id_cliente,id_vehiculospecs,placa,kilometraje";
@@ -97,6 +99,7 @@ namespace FormulaTickets.MVC.Controllers
             return RedirectToAction("Details", new { id = vehiculo.id });
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         public ActionResult Delete(int? id)
         {
             if (id == null) return IdInvalido();
@@ -105,6 +108,7 @@ namespace FormulaTickets.MVC.Controllers
             return View(vehiculo);
         }
 
+        [Autorizar(RolUsuario.Administrador)]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
